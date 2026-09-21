@@ -81,13 +81,17 @@
                     {
                         "chat_id" : "chat id1",
 
-                        "description" : "short description of the chat"
+                        "description" : "short description of the chat",
+
+                        "creation_time" : "creation time of the chat"
                     },
 
                     {
                         "chat_id" : "chat id2",
 
-                        "description" : "short description of the chat"
+                        "description" : "short description of the chat",
+
+                        "creation_time" : "creation time of the chat"
                     }
     ]
 }
@@ -523,13 +527,13 @@ Error:
                         {
                             "document_name", "java.pdf",
 
-                            "base64_data" : "64Be78sese456458ew......"
+                            "base64_data" : "base64 encoded data of the contents extracted from the document"
                         },
 
                         {
                             "document_name", "python.pdf",
 
-                            "base64_data" : "64Be78sese456458ew......"
+                            "base64_data" : "base64 encoded data of the contents extracted from the document"
                         }
     ]
 }
@@ -610,4 +614,26 @@ Error:
                                                         },
                     ]
     }
+}
+
+
+
+############################################################################################################################################
+#                                       List all issued notices (response)  [/admin/issuednotices]                                         #
+############################################################################################################################################
+
+{
+    "notices" : [
+                    {
+                        "user_role" : "role of the user like ADMIN",
+
+                        "notice_id" : "id of the issued notice"
+                    },
+
+                    {
+                        "user_role" : "role of the user like ADMIN",
+
+                        "notice_id" : "id of the issued notice"
+                    }
+    ]
 }
