@@ -11,7 +11,7 @@ package sih2026.agent.tools;
  */
 
 import org.springframework.stereotype.Service;
-import sih2026.database.user.UserRole;
+import sih2026.database.user.Department;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -61,11 +61,11 @@ public class ToolManager {
         return toolMap.get(toolName);
     }
 
-    public Tool.ToolResponse useTool(String username, UserRole userRole, String toolName, String request) throws Exception {
+    public Tool.ToolResponse useTool(String username, Department department, String toolName, String request) throws Exception {
         if (toolMap.containsKey(toolName)) {
             throw new IllegalArgumentException("Tool with name [" + toolName + "] doesn't exist.");
         }
-        return toolMap.get(toolName).performTask(username, userRole, request);
+        return toolMap.get(toolName).performTask(username, department, request);
     }
 }
 

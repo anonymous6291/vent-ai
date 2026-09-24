@@ -10,6 +10,11 @@ package sih2026.database.user;
  * https://github.com/anonymous6291/sih2026
  */
 
-public enum UserRole {
-    ADMIN, TECHNICAL_DEPARTMENT, MECHANICAL_DEPARTMENT
+public enum Department {
+    ADMIN,
+    IT,
+    QUALITY_CONTROL,
+    SECURITY,
+    MAINTENANCE,
+    SOFTWARE
 }

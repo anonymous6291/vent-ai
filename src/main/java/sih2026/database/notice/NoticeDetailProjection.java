@@ -10,8 +10,14 @@ package sih2026.database.notice;
  * https://github.com/anonymous6291/sih2026
  */
 
-public interface UserRoleNoticeIdProjection {
-    String getUserRole();
+import java.time.LocalDateTime;
 
+public interface NoticeDetailProjection {
     String getNoticeId();
+
+    LocalDateTime getIssueTime();
+
+    String getDescription();
+
+    String getMessage();
 }
