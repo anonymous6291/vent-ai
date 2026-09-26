@@ -1,3 +1,13 @@
+/*
+ * Copyright (c) 2026 Anish Kumar Shaw
+ *
+ * Licensed under the MIT License.
+ * See the LICENSE file in the project root for license terms.
+ *
+ * Original project:
+ * https://github.com/anonymous6291/sih2026
+ */
+
 /* Core Variables */
 :root {
     --bg-main: #aa8080;
@@ -701,7 +711,7 @@ input[type="file"]#code-doc-upload {
 
 .chat-welcome-msg {
     text-align: center;
-    color: #666;
+    color: #1eaa3b;
     margin: auto;
     font-size: 1.1rem;
 }
@@ -1682,6 +1692,13 @@ svg {
     text-overflow: ellipsis;
 }
 
+.notice-indicator {
+}
+
+.notice-indicator.hidden {
+    display: none;
+}
+
 .notice-item-time {
     margin: 0;
     font-size: 0.8rem;
@@ -2240,7 +2257,7 @@ svg {
     --department-user-chat-text-dark: #11111b;
 
     --department-user-chat-border: #313244;
-    --department-user-chat-radius: 12px;
+    --department-user-chat-radius: 20px;
 }
 
 /* Modal Overlay - Hidden by default */
@@ -2652,8 +2669,14 @@ svg {
 }
 
 @keyframes department-notice-fadein {
-    from { opacity: 0; transform: translateY(-20px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .department-notice-close {
@@ -2993,7 +3016,7 @@ svg {
     color: #c9d1d9;
     max-width: 900px;
     margin: 0 auto;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 
 .system-stats-header {
@@ -3047,6 +3070,7 @@ svg {
     border-radius: 50%;
     transition: background-color 0.3s ease;
 }
+
 .system-stats-dot.system-stats-active {
     background-color: #3fb950;
     box-shadow: 0 0 8px #3fb950;

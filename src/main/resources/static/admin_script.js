@@ -1,3 +1,13 @@
+/*
+ * Copyright (c) 2026 Anish Kumar Shaw
+ *
+ * Licensed under the MIT License.
+ * See the LICENSE file in the project root for license terms.
+ *
+ * Original project:
+ * https://github.com/anonymous6291/sih2026
+ */
+
 let csrf = null;
 let profileData = null;
 
@@ -14,13 +24,11 @@ const queryURL = "/app/admin/query";
 
 const modelsFetchURL = "/models";
 
-const documentDownloadUrl = "/admin/download/";
-
 const chatHistoriesUrl = "/history/chats";
 
 const chatHistoryUrl = "/history/chat/";
 
-const chatDeleteUrl = "/history/chatt/";
+const chatDeleteUrl = "/history/chat/";
 
 const departmentsFetchUrl = "/admin/departments";
 
@@ -128,9 +136,10 @@ document.addEventListener('DOMContentLoaded', () => {
             renderModelsList().then(() => {
                 fetchDepartments().then(() => {
                     initCodeEditor();
-                    chatInitWebSocket();
+                    initWebSocket();
                     chatFetchHistories();
                     chatSetupEventListeners();
+                    fetchNotices();
                 })
             })
         })
@@ -180,7 +189,7 @@ function renderContent(contentId) {
     if (contentId === "rag") {
         renderRagDocuments();
     } else if (contentId === "notices") {
-        fetchNotices().then(() => renderNoticeList());
+        fetchNotices();
     } else if (contentId === "models") {
         showAllModelsDescription();
     }
@@ -205,7 +214,7 @@ function initCodeEditor() {
 
     languages.set("java",
         `// Do not remove this class. Write your code inside the "main" method.
-        
+
 public class Run {
     public static void main(String[] args) {
         // Your code goes here
@@ -523,7 +532,7 @@ function chatSetupEventListeners() {
 /**
  * WebSocket Initialization & Logic
  */
-async function chatInitWebSocket() {
+async function initWebSocket() {
 
     if (csrf === null) {
         csrf = await getCsrfToken();
@@ -548,10 +557,12 @@ async function chatInitWebSocket() {
 
             chatSocket.subscribe(noticeURL, message => {
 
-                const event = JSON.parse(message.body);
+                const data = JSON.parse(message.body);
 
                 console.log("Notice:");
-                console.log(event);
+                console.log(data);
+
+                addNotice(data);
 
             });
 
@@ -575,7 +586,7 @@ async function chatInitWebSocket() {
             document.getElementById('chat-send-btn').disabled = false;
 
             setTimeout(
-                chatInitWebSocket,
+                initWebSocket,
                 3000
             );
         },
@@ -949,7 +960,7 @@ function chatAppendMessage(role, text, documentNameIds = []) {
     if (!text) return;
     const container = document.getElementById('chat-messages-container');
 
-    const row = document.createElement('div');
+    /* const row = document.createElement('div');
     row.className = `chat-message-row chat-${role}`; // 'chat-user' or 'chat-ai'
 
     const subHolder = document.createElement("div");
@@ -1008,6 +1019,46 @@ function chatAppendMessage(role, text, documentNameIds = []) {
 
     subHolder.appendChild(bubble);
     row.appendChild(subHolder);
+
+    */
+
+
+    const sender = role;
+    const row = document.createElement('div');
+    row.className = `department-user-chat-message-row department-user-chat-row-${sender}`; // sender must be 'user' or 'ai'
+
+    // Bubble Container
+    const bubble = document.createElement('div');
+    bubble.className = `department-user-chat-bubble department-user-chat-bubble-${sender}`;
+    bubble.innerText = text;
+
+    // Handle Attachments
+    if (documentNameIds && documentNameIds.length > 0) {
+        documentNameIds.forEach(att => {
+            const attBox = document.createElement('div');
+            attBox.className = 'department-user-chat-attachment-box';
+
+            const downloadButtonFormat = `departmentUserChatDownload("${att.document_name}","${att.document_id}")`;
+            attBox.innerHTML = `
+          <div class="department-user-chat-attachment-info">
+            <span class="department-user-chat-attachment-name">${att.document_name}</span>
+          </div>
+        `;
+            const downloadButton = document.createElement("button");
+            downloadButton.className = "department-user-chat-download-btn"
+            downloadButton.addEventListener("click", () => {
+                displayModalAndAsk("You want to download [" + att.document_name + "] ?",
+                    () => departmentUserChatDownload(att.document_name, att.document_id))
+            });
+            downloadButton.innerText = "Download";
+
+            attBox.appendChild(downloadButton);
+
+            bubble.appendChild(attBox);
+        });
+    }
+
+    row.appendChild(bubble);
     container.appendChild(row);
 
     // Scroll to bottom
@@ -1325,6 +1376,8 @@ const detailMsg = document.getElementById('notice-detail-msg');
 const noticesFetchUrl = "/notices/all";
 const noticeFetchUrl = "/notice/";
 
+const noticeIndicator = document.getElementById("notice-indicator");
+
 // --- MOCK INITIAL DATA ---
 // Replace this array with your initial API call to load the list
 let noticesData = [];
@@ -1337,7 +1390,6 @@ const fetchNoticeFromBackend = async (id) => {
     if (response.ok) {
         return await response.json();
     }
-
 };
 
 async function fetchNotices() {
@@ -1351,7 +1403,28 @@ async function fetchNotices() {
         const notices = await response.json();
 
         noticesData = notices.notices;
+
+        checkAndIndicateUnseenNotice();
+
+        renderNoticeList();
+
         console.log(noticesData);
+    }
+}
+
+function addNotice(data) {
+    noticesData.push(data);
+
+    renderNoticeList();
+
+    flashNewNoticeArrival();
+}
+
+function checkAndIndicateUnseenNotice() {
+    if (noticesData.some(noticeData => !noticeData.seen)) {
+        indicateUnseenNotice();
+    } else {
+        hideUnseenNoticeIndicator();
     }
 }
 
@@ -1404,10 +1477,13 @@ const handleNoticeClick = async (id) => {
 
     // Mark as seen locally immediately for better UX
     const noticeIndex = noticesData.findIndex(n => n.notice_id === id);
+
     if (noticeIndex !== -1 && !noticesData[noticeIndex].seen) {
         noticesData[noticeIndex].seen = true;
         // Note: You might want to trigger an async background call to your backend here to update the 'seen' status in your database.
     }
+
+    checkAndIndicateUnseenNotice();
 
     // Fetch data from backend
     try {
@@ -1429,6 +1505,39 @@ const handleNoticeClick = async (id) => {
         detailContent.classList.remove('notice-view-hidden');
     }
 };
+
+function indicateUnseenNotice() {
+    noticeIndicator.classList.remove("hidden");
+}
+
+function hideUnseenNoticeIndicator() {
+    noticeIndicator.classList.add("hidden");
+}
+
+function flashNewNoticeArrival() {
+    checkAndIndicateUnseenNotice();
+
+    let count = 3;
+
+    function flashRed() {
+        noticeIndicator.style.fill = "#FF1744";
+
+        if (count) {
+            count--;
+            setTimeout(() => flashGreen(), 700);
+        }
+
+    }
+
+    function flashGreen() {
+        noticeIndicator.style.fill = "#12c836";
+        setTimeout(() => flashRed(), 700);
+    }
+
+    flashGreen();
+
+    console.log("Flashing");
+}
 
 // Handle Back Button
 backBtn.addEventListener('click', () => {

@@ -1,40 +1,52 @@
+<!--
+/*
+ * Copyright (c) 2026 Anish Kumar Shaw
+ *
+ * Licensed under the MIT License.
+ * See the LICENSE file in the project root for license terms.
+ *
+ * Original project:
+ * https://github.com/anonymous6291/sih2026
+ */
+-->
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <title>Vent AI</title>
     <!-- STOMP client -->
     <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7.1.1/bundles/stomp.umd.min.js"></script>
-    <link rel="stylesheet" href="admin_style.css">
+    <link href="admin_style.css" rel="stylesheet">
 </head>
 <body>
 <div class="app-container">
     <!-- Collapsible Sidebar -->
-    <nav id="sidebar" class="sidebar">
+    <nav class="sidebar" id="sidebar">
         <div class="sidebar-header">
             <!-- User Tab moved to the left side of the toggle button -->
-            <div class="user-tab" data-tab="profile">
-                <span id="profile-icon" class="profile-icon">👤</span>
-                <span id="profile-name" class="profile-name">Profile</span>
+            <div class="user-tab" data-tab="welcome-page">
+                <span class="profile-icon" id="profile-icon">👤</span>
+                <span class="profile-name" id="profile-name">Profile</span>
             </div>
-            <button id="toggle-btn" class="toggle-btn">☰</button>
+            <button class="toggle-btn" id="toggle-btn">☰</button>
         </div>
 
         <!-- ========================================== -->
         <!-- PLACE THIS IN YOUR EXISTING LEFT SIDEBAR   -->
         <!-- ========================================== -->
-        <div id="chat-sidebar-content" class="chat-sidebar-content">
-            <button id="chat-new-btn" class="chat-new-btn">
+        <div class="chat-sidebar-content" id="chat-sidebar-content">
+            <button class="chat-new-btn" id="chat-new-btn">
                 <span class="chat-new-btn-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="chatGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="chatGrad" x1="0%" x2="100%" y1="0%" y2="100%">
       <stop offset="0%" stop-color="#FFEA00"/>
       <stop offset="100%" stop-color="#FF3D00"/>
     </linearGradient>
-    <filter id="chatGlow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="3" result="blur"/>
+    <filter height="140%" id="chatGlow" width="140%" x="-20%" y="-20%">
+      <feGaussianBlur result="blur" stdDeviation="3"/>
       <feMerge>
         <feMergeNode in="blur"/>
         <feMergeNode in="SourceGraphic"/>
@@ -42,7 +54,7 @@
     </filter>
   </defs>
 
-  <g filter="url(#chatGlow)" fill="none" stroke="url(#chatGrad)" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="none" filter="url(#chatGlow)" stroke="url(#chatGrad)" stroke-linecap="round" stroke-linejoin="round">
     <!-- Chat Bubble Outline -->
     <path d="M 25 25
              H 55
@@ -55,9 +67,9 @@
           stroke-width="4"/>
 
       <!-- 3 Glowing Typing Dots -->
-    <circle cx="32" cy="47.5" r="2.5" fill="url(#chatGrad)" stroke="none"/>
-    <circle cx="45" cy="47.5" r="2.5" fill="url(#chatGrad)" stroke="none"/>
-    <circle cx="58" cy="47.5" r="2.5" fill="url(#chatGrad)" stroke="none"/>
+    <circle cx="32" cy="47.5" fill="url(#chatGrad)" r="2.5" stroke="none"/>
+    <circle cx="45" cy="47.5" fill="url(#chatGrad)" r="2.5" stroke="none"/>
+    <circle cx="58" cy="47.5" fill="url(#chatGrad)" r="2.5" stroke="none"/>
 
       <!-- Massive Glowing '+' Symbol -->
     <path d="M 75 13 V 37 M 63 25 H 87" stroke-width="4.5"/>
@@ -66,29 +78,29 @@
                 </span>
                 <span class="chat-new-btn-text">New Chat</span>
             </button>
-            <div id="chat-history-section" class="chat-history-section">
+            <div class="chat-history-section" id="chat-history-section">
                 <div class="chat-history-header">History</div>
-                <ul id="chat-history-list" class="chat-history-list">
-                    <li id="chat-history-empty" class="chat-history-empty">Start a new chat!</li>
+                <ul class="chat-history-list" id="chat-history-list">
+                    <li class="chat-history-empty" id="chat-history-empty">Start a new chat!</li>
                 </ul>
             </div>
         </div>
         <div class="sidebar-menus">
-            <div id="sidebar-menu-header" class="sidebar-menu-header">Accessories</div>
+            <div class="sidebar-menu-header" id="sidebar-menu-header">Accessories</div>
             <ul class="sidebar-menu">
                 <li class="menu-item" data-tab="code">
-                    <span class="icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%"
-                                            height="100%">
+                    <span class="icon"><svg height="100%" viewBox="0 0 100 100" width="100%"
+                                            xmlns="http://www.w3.org/2000/svg">
   <defs>
     <!-- Vibrant "Execution/Run" Gradient -->
-    <linearGradient id="execGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="execGrad" x1="0%" x2="100%" y1="0%" y2="100%">
       <stop offset="0%" stop-color="#76FF03"/> <!-- Neon Green -->
       <stop offset="100%" stop-color="#FFEA00"/> <!-- Bright Yellow -->
     </linearGradient>
 
       <!-- Outer Glow Filter -->
-    <filter id="execGlow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="3" result="blur"/>
+    <filter height="140%" id="execGlow" width="140%" x="-20%" y="-20%">
+      <feGaussianBlur result="blur" stdDeviation="3"/>
       <feMerge>
         <feMergeNode in="blur"/>
         <feMergeNode in="SourceGraphic"/>
@@ -99,27 +111,27 @@
   <g filter="url(#execGlow)">
     <!-- Terminal Window Outline (with bottom-right corner intentionally cut out) -->
     <path d="M 58 85 H 25 A 10 10 0 0 1 15 75 V 25 A 10 10 0 0 1 25 15 H 75 A 10 10 0 0 1 85 25 V 58"
-          fill="none" stroke="url(#execGrad)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          fill="none" stroke="url(#execGrad)" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
 
       <!-- Terminal Header Bar Line -->
-    <line x1="15" y1="32" x2="85" y2="32" fill="none" stroke="url(#execGrad)" stroke-width="3" stroke-linecap="round"/>
+    <line fill="none" stroke="url(#execGrad)" stroke-linecap="round" stroke-width="3" x1="15" x2="85" y1="32" y2="32"/>
 
       <!-- Terminal OS Controls (Small top-left dots) -->
-    <circle cx="25" cy="23.5" r="2" fill="url(#execGrad)"/>
-    <circle cx="33" cy="23.5" r="2" fill="url(#execGrad)"/>
-    <circle cx="41" cy="23.5" r="2" fill="url(#execGrad)"/>
+    <circle cx="25" cy="23.5" fill="url(#execGrad)" r="2"/>
+    <circle cx="33" cy="23.5" fill="url(#execGrad)" r="2"/>
+    <circle cx="41" cy="23.5" fill="url(#execGrad)" r="2"/>
 
       <!-- Code Prompt (>_) -->
-    <path d="M 30 48 L 40 56 L 30 64" fill="none" stroke="url(#execGrad)" stroke-width="4" stroke-linecap="round"
-          stroke-linejoin="round"/>
-    <line x1="46" y1="64" x2="60" y2="64" fill="none" stroke="url(#execGrad)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M 30 48 L 40 56 L 30 64" fill="none" stroke="url(#execGrad)" stroke-linecap="round" stroke-linejoin="round"
+          stroke-width="4"/>
+    <line fill="none" stroke="url(#execGrad)" stroke-linecap="round" stroke-width="4" x1="46" x2="60" y1="64" y2="64"/>
 
       <!-- Floating Action Button (Play/Run) Frame -->
-    <circle cx="76" cy="76" r="15" fill="none" stroke="url(#execGrad)" stroke-width="4"/>
+    <circle cx="76" cy="76" fill="none" r="15" stroke="url(#execGrad)" stroke-width="4"/>
 
       <!-- Filled Play Triangle inside the Action Button -->
-    <path d="M 72 69 L 85 76 L 72 83 Z" fill="url(#execGrad)" stroke="url(#execGrad)" stroke-width="2"
-          stroke-linejoin="round"/>
+    <path d="M 72 69 L 85 76 L 72 83 Z" fill="url(#execGrad)" stroke="url(#execGrad)" stroke-linejoin="round"
+          stroke-width="2"/>
   </g>
 </svg>
 
@@ -127,15 +139,15 @@
                     <span class="text">Execute Code</span>
                 </li>
                 <li class="menu-item" data-tab="rag">
-                    <span class="icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%"
-                                            height="100%">
+                    <span class="icon"><svg height="100%" viewBox="0 0 100 100" width="100%"
+                                            xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="ragGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="ragGrad" x1="0%" x2="100%" y1="0%" y2="100%">
       <stop offset="0%" stop-color="#00E5FF"/>
       <stop offset="100%" stop-color="#D500F9"/>
     </linearGradient>
-    <filter id="ragGlow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="3" result="blur"/>
+    <filter height="140%" id="ragGlow" width="140%" x="-20%" y="-20%">
+      <feGaussianBlur result="blur" stdDeviation="3"/>
       <feMerge>
         <feMergeNode in="blur"/>
         <feMergeNode in="SourceGraphic"/>
@@ -143,14 +155,14 @@
     </filter>
   </defs>
 
-  <g filter="url(#ragGlow)" fill="none" stroke="url(#ragGrad)" stroke-width="4" stroke-linecap="round"
-     stroke-linejoin="round">
+  <g fill="none" filter="url(#ragGlow)" stroke="url(#ragGrad)" stroke-linecap="round" stroke-linejoin="round"
+     stroke-width="4">
     <ellipse cx="25" cy="40" rx="14" ry="6"/>
     <path d="M11 40 L11 65 C11 72 39 72 39 65 L39 40"/>
     <path d="M11 53 C11 60 39 60 39 53"/>
-    <path d="M42 50 L50 50" stroke-width="3" stroke-dasharray="4 4"/>
+    <path d="M42 50 L50 50" stroke-dasharray="4 4" stroke-width="3"/>
     <circle cx="60" cy="50" r="9"/>
-    <line x1="66" y1="56" x2="73" y2="63" stroke-width="5"/>
+    <line stroke-width="5" x1="66" x2="73" y1="56" y2="63"/>
     <path d="M85 20 Q85 35 100 35 Q85 35 85 50 Q85 35 70 35 Q85 35 85 20 Z" fill="url(#ragGrad)" stroke="none"/>
   </g>
 </svg>
@@ -160,26 +172,26 @@
                 </li>
                 <li class="menu-item" data-tab="notices">
                     <span class="icon"><svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 100 100"
-                            preserveAspectRatio="xMidYMid meet"
-                            width="100%"
                             height="100%"
+                            preserveAspectRatio="xMidYMid meet"
+                            viewBox="0 0 100 100"
+                            width="100%"
+                            xmlns="http://www.w3.org/2000/svg"
                     >
   <defs>
-    <linearGradient id="noticeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="noticeGrad" x1="0%" x2="100%" y1="0%" y2="100%">
       <stop offset="0%" stop-color="#FF9100"/>
       <stop offset="100%" stop-color="#FF1744"/>
     </linearGradient>
 
     <filter
+            height="200%"
             id="noticeGlow"
+            width="200%"
             x="-50%"
             y="-50%"
-            width="200%"
-            height="200%"
     >
-      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feGaussianBlur result="blur" stdDeviation="3"/>
 
       <feMerge>
         <feMergeNode in="blur"/>
@@ -190,11 +202,11 @@
 
   <g
           fill="none"
+          filter="url(#noticeGlow)"
           stroke="url(#noticeGrad)"
-          stroke-width="5"
           stroke-linecap="round"
           stroke-linejoin="round"
-          filter="url(#noticeGlow)"
+          stroke-width="5"
   >
     <!-- Notification rays -->
     <path
@@ -224,10 +236,12 @@
 
       <!-- Notification indicator -->
     <circle
-            cx="75"
-            cy="25"
-            r="8"
+            class="notice-indicator hidden"
+            cx="15"
+            cy="20"
             fill="#FF1744"
+            id="notice-indicator"
+            r="16"
             stroke="#121212"
             stroke-width="2"
     />
@@ -237,15 +251,15 @@
                     <span class="text">Notices</span>
                 </li>
                 <li class="menu-item" data-tab="departments">
-                    <span class="icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%"
-                                            height="100%">
+                    <span class="icon"><svg height="100%" viewBox="0 0 100 100" width="100%"
+                                            xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="deptGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="deptGrad" x1="0%" x2="100%" y1="0%" y2="100%">
       <stop offset="0%" stop-color="#1DE9B6"/>
       <stop offset="100%" stop-color="#00E676"/>
     </linearGradient>
-    <filter id="deptGlow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="3" result="blur"/>
+    <filter height="140%" id="deptGlow" width="140%" x="-20%" y="-20%">
+      <feGaussianBlur result="blur" stdDeviation="3"/>
       <feMerge>
         <feMergeNode in="blur"/>
         <feMergeNode in="SourceGraphic"/>
@@ -253,27 +267,27 @@
     </filter>
   </defs>
 
-  <g filter="url(#deptGlow)" fill="none" stroke="url(#deptGrad)" stroke-width="4" stroke-linejoin="round">
+  <g fill="none" filter="url(#deptGlow)" stroke="url(#deptGrad)" stroke-linejoin="round" stroke-width="4">
     <path d="M 50 35 V 50 H 20 V 65 M 50 50 V 65 M 50 50 H 80 V 65"/>
-    <rect x="35" y="15" width="30" height="20" rx="5" fill="url(#deptGrad)" fill-opacity="0.15"/>
-    <rect x="5" y="65" width="30" height="20" rx="5" fill="url(#deptGrad)" fill-opacity="0.15"/>
-    <rect x="35" y="65" width="30" height="20" rx="5" fill="url(#deptGrad)" fill-opacity="0.15"/>
-    <rect x="65" y="65" width="30" height="20" rx="5" fill="url(#deptGrad)" fill-opacity="0.15"/>
+    <rect fill="url(#deptGrad)" fill-opacity="0.15" height="20" rx="5" width="30" x="35" y="15"/>
+    <rect fill="url(#deptGrad)" fill-opacity="0.15" height="20" rx="5" width="30" x="5" y="65"/>
+    <rect fill="url(#deptGrad)" fill-opacity="0.15" height="20" rx="5" width="30" x="35" y="65"/>
+    <rect fill="url(#deptGrad)" fill-opacity="0.15" height="20" rx="5" width="30" x="65" y="65"/>
   </g>
 </svg>
 </span>
                     <span class="text">Departments</span>
                 </li>
                 <li class="menu-item" data-tab="models">
-                    <span class="icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%"
-                                            height="100%">
+                    <span class="icon"><svg height="100%" viewBox="0 0 100 100" width="100%"
+                                            xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="modelsGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="modelsGrad" x1="0%" x2="100%" y1="0%" y2="100%">
       <stop offset="0%" stop-color="#2979FF"/>
       <stop offset="100%" stop-color="#FF00FF"/>
     </linearGradient>
-    <filter id="modelsGlow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="3" result="blur"/>
+    <filter height="140%" id="modelsGlow" width="140%" x="-20%" y="-20%">
+      <feGaussianBlur result="blur" stdDeviation="3"/>
       <feMerge>
         <feMergeNode in="blur"/>
         <feMergeNode in="SourceGraphic"/>
@@ -285,40 +299,40 @@
     <path d="M 20 30 L 50 20 M 20 30 L 50 40 M 20 30 L 50 60 M 20 30 L 50 80
              M 20 50 L 50 20 M 20 50 L 50 40 M 20 50 L 50 60 M 20 50 L 50 80
              M 20 70 L 50 20 M 20 70 L 50 40 M 20 70 L 50 60 M 20 70 L 50 80"
-          stroke="url(#modelsGrad)" stroke-width="1" stroke-opacity="0.4" fill="none"/>
+          fill="none" stroke="url(#modelsGrad)" stroke-opacity="0.4" stroke-width="1"/>
 
     <path d="M 50 20 L 80 40 M 50 20 L 80 60
              M 50 40 L 80 40 M 50 40 L 80 60
              M 50 60 L 80 40 M 50 60 L 80 60
              M 50 80 L 80 40 M 50 80 L 80 60"
-          stroke="url(#modelsGrad)" stroke-width="1.5" stroke-opacity="0.5" fill="none"/>
+          fill="none" stroke="url(#modelsGrad)" stroke-opacity="0.5" stroke-width="1.5"/>
 
-    <circle cx="20" cy="30" r="5" fill="url(#modelsGrad)"/>
-    <circle cx="20" cy="50" r="5" fill="url(#modelsGrad)"/>
-    <circle cx="20" cy="70" r="5" fill="url(#modelsGrad)"/>
+    <circle cx="20" cy="30" fill="url(#modelsGrad)" r="5"/>
+    <circle cx="20" cy="50" fill="url(#modelsGrad)" r="5"/>
+    <circle cx="20" cy="70" fill="url(#modelsGrad)" r="5"/>
 
-    <circle cx="50" cy="20" r="5" fill="url(#modelsGrad)"/>
-    <circle cx="50" cy="40" r="5" fill="url(#modelsGrad)"/>
-    <circle cx="50" cy="60" r="5" fill="url(#modelsGrad)"/>
-    <circle cx="50" cy="80" r="5" fill="url(#modelsGrad)"/>
+    <circle cx="50" cy="20" fill="url(#modelsGrad)" r="5"/>
+    <circle cx="50" cy="40" fill="url(#modelsGrad)" r="5"/>
+    <circle cx="50" cy="60" fill="url(#modelsGrad)" r="5"/>
+    <circle cx="50" cy="80" fill="url(#modelsGrad)" r="5"/>
 
-    <circle cx="80" cy="40" r="6" fill="#FF00FF" stroke="#fff" stroke-width="1.5"/>
-    <circle cx="80" cy="60" r="6" fill="#FF00FF" stroke="#fff" stroke-width="1.5"/>
+    <circle cx="80" cy="40" fill="#FF00FF" r="6" stroke="#fff" stroke-width="1.5"/>
+    <circle cx="80" cy="60" fill="#FF00FF" r="6" stroke="#fff" stroke-width="1.5"/>
   </g>
 </svg>
 </span>
                     <span class="text">Models</span>
                 </li>
                 <li class="menu-item" data-tab="system-stat">
-                    <span class="icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%"
-                                            height="100%">
+                    <span class="icon"><svg height="100%" viewBox="0 0 100 100" width="100%"
+                                            xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="healthGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="healthGrad" x1="0%" x2="100%" y1="0%" y2="100%">
       <stop offset="0%" stop-color="#FF8A65"/>
       <stop offset="100%" stop-color="#FF1744"/>
     </linearGradient>
-    <filter id="healthGlow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="4" result="blur"/>
+    <filter height="140%" id="healthGlow" width="140%" x="-20%" y="-20%">
+      <feGaussianBlur result="blur" stdDeviation="4"/>
       <feMerge>
         <feMergeNode in="blur"/>
         <feMergeNode in="SourceGraphic"/>
@@ -326,10 +340,10 @@
     </filter>
   </defs>
 
-  <g filter="url(#healthGlow)" fill="none" stroke="url(#healthGrad)" stroke-width="4" stroke-linecap="round"
-     stroke-linejoin="round">
-    <path d="M 50 30 A 15 15 0 0 0 20 35 C 20 60 50 85 50 85 C 50 85 80 60 80 35 A 15 15 0 0 0 50 30 Z" stroke-width="3"
-          stroke-dasharray="60" stroke-dashoffset="0"/>
+  <g fill="none" filter="url(#healthGlow)" stroke="url(#healthGrad)" stroke-linecap="round" stroke-linejoin="round"
+     stroke-width="4">
+    <path d="M 50 30 A 15 15 0 0 0 20 35 C 20 60 50 85 50 85 C 50 85 80 60 80 35 A 15 15 0 0 0 50 30 Z" stroke-dasharray="60"
+          stroke-dashoffset="0" stroke-width="3"/>
     <path d="M 5 55 H 25 L 35 25 L 50 85 L 65 45 L 75 55 H 95" stroke-width="5"/>
   </g>
 </svg>
@@ -342,8 +356,8 @@
 
     <!-- Center Display Area -->
     <main class="main-content">
-        <section id="welcome-page" class="content-section active">
-            <div id="welcome-wrapper" class="welcome-section">
+        <section class="content-section active" id="welcome-page">
+            <div class="welcome-section" id="welcome-wrapper">
                 <!-- Ambient Background Elements -->
                 <div class="welcome-background">
                     <div class="welcome-orb welcome-orb-1"></div>
@@ -351,18 +365,18 @@
                 </div>
 
                 <!-- Main Content -->
-                <div id="welcome-card" class="welcome-content">
-                    <h1 id="welcome-heading" class="welcome-title">Welcome to Vent AI</h1>
+                <div class="welcome-content" id="welcome-card">
+                    <h1 class="welcome-title" id="welcome-heading">Welcome to Vent AI</h1>
                     <p class="welcome-subtitle">Make your tasks easier and experience the next generation of digital
                         elegance.</p>
-                    <button id="welcome-btn-start" class="welcome-cta">Get Started</button>
+                    <button class="welcome-cta" id="welcome-btn-start">Get Started</button>
                 </div>
             </div>
         </section>
 
-        <section id="profile" class="content-section"></section>
+        <section class="content-section" id="profile"></section>
 
-        <section id="code" class="content-section">
+        <section class="content-section" id="code">
             <div class="code-area">
                 <div class="code-custom-editor-container" id="code-custom-editor">
 
@@ -370,14 +384,14 @@
                     <main class="code-editor-main">
                         <div class="code-editor-toolbar">
                             <div class="code-toolbar-left">
-                                <select id="code-language-select" class="code-dark-dropdown">
+                                <select class="code-dark-dropdown" id="code-language-select">
                                 </select>
                             </div>
                             <div class="code-toolbar-right">
-                                <button id="code-run-btn" class="code-run-button">
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                                         style="margin-right: 5px;">
+                                <button class="code-run-button" id="code-run-btn">
+                                    <svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                                         stroke-width="2" style="margin-right: 5px;" viewBox="0 0 24 24"
+                                         width="12">
                                         <polygon points="5 3 19 12 5 21 5 3"></polygon>
                                     </svg>
                                     Run
@@ -387,25 +401,25 @@
 
                         <!-- Text Editor Area -->
                         <div class="code-code-area-wrapper">
-                        <textarea id="code-code-input" class="code-code-area" spellcheck="false"
-                                  placeholder="// Write your code here..."></textarea>
+                        <textarea class="code-code-area" id="code-code-input" placeholder="// Write your code here..."
+                                  spellcheck="false"></textarea>
                         </div>
 
                         <!-- NEW: Output Terminal Area -->
                         <div class="code-output-panel">
                             <div class="code-output-header">
                                 <span class="code-output-title">OUTPUT</span>
-                                <button id="code-clear-output-btn" class="code-icon-button" title="Clear Output">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <line x1="18" y1="6" x2="6" y2="18"></line>
-                                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                                <button class="code-icon-button" id="code-clear-output-btn" title="Clear Output">
+                                    <svg fill="none" height="14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                                         stroke-width="2" viewBox="0 0 24 24" width="14">
+                                        <line x1="18" x2="6" y1="6" y2="18"></line>
+                                        <line x1="6" x2="18" y1="6" y2="18"></line>
                                     </svg>
                                 </button>
                             </div>
-                            <div id="code-output-content" class="code-output-content">
-                                <div id="dummy-output"
-                                     class="code-output-line code-system dummy-output">Output will appear here.
+                            <div class="code-output-content" id="code-output-content">
+                                <div class="code-output-line code-system dummy-output"
+                                     id="dummy-output">Output will appear here.
                                 </div>
                             </div>
                         </div>
@@ -415,20 +429,20 @@
                     <aside class="code-editor-sidebar">
                         <div class="code-sidebar-header">
                             <h3>EXPLORER</h3>
-                            <label for="code-doc-upload" class="code-custom-file-upload">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                                     style="margin-right: 4px;">
+                            <label class="code-custom-file-upload" for="code-doc-upload">
+                                <svg fill="none" height="14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                                     stroke-width="2" style="margin-right: 4px;" viewBox="0 0 24 24"
+                                     width="14">
                                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                                     <polyline points="17 8 12 3 7 8"></polyline>
-                                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                                    <line x1="12" x2="12" y1="3" y2="15"></line>
                                 </svg>
                                 Browse
                             </label>
-                            <input type="file" id="code-doc-upload" multiple/>
+                            <input id="code-doc-upload" multiple type="file"/>
                         </div>
                         <div class="code-sidebar-section-title">SELECTED DOCUMENTS</div>
-                        <ul id="code-selected-docs-list" class="code-docs-list">
+                        <ul class="code-docs-list" id="code-selected-docs-list">
                             <!-- Selected files will appear here -->
                         </ul>
                     </aside>
@@ -437,13 +451,13 @@
             </div>
         </section>
 
-        <section id="chat-area" class="content-section">
-            <div id="chat-main-interface" class="chat-main-interface">
+        <section class="content-section" id="chat-area">
+            <div class="chat-main-interface" id="chat-main-interface">
 
                 <!-- Message History Area -->
-                <div id="chat-messages-container" class="chat-messages-container">
+                <div class="chat-messages-container" id="chat-messages-container">
                     <!-- Messages & Events (thinking, tools, response) will appear here -->
-                    <div id="chat-welcome-msg" class="chat-welcome-msg">
+                    <div class="chat-welcome-msg" id="chat-welcome-msg">
                         Start a new conversation or select a previous chat.
                     </div>
 
@@ -468,9 +482,9 @@
                 </div>
 
                 <!-- Bottom Input Area -->
-                <div id="chat-bottom-bar" class="chat-bottom-bar">
+                <div class="chat-bottom-bar" id="chat-bottom-bar">
                     <!-- Shows selected file before sending -->
-                    <div id="chat-files-list-preview" class="chat-hidden">
+                    <div class="chat-hidden" id="chat-files-list-preview">
                         <!--<div id="chat-file-preview" class="chat-file-preview">
                             <span id="chat-file-name"></span>
                             <button id="chat-file-remove" class="chat-icon-btn">✖</button>
@@ -479,95 +493,95 @@
 
                     <div class="chat-input-wrapper">
                         <!-- Upload Document Button -->
-                        <label for="chat-file-upload" class="chat-file-label" title="Attach Document">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="100%" height="100%"
-                                 fill="none">
+                        <label class="chat-file-label" for="chat-file-upload" title="Attach Document">
+                            <svg fill="none" height="100%" viewBox="0 0 24 24" width="100%"
+                                 xmlns="http://www.w3.org/2000/svg">
                                 <defs>
                                     <!-- Ambient Backlight to cast a glow on your black background -->
-                                    <radialGradient id="hudGlow" cx="50%" cy="50%" r="50%">
+                                    <radialGradient cx="50%" cy="50%" id="hudGlow" r="50%">
                                         <stop offset="0%" stop-color="#D500F9" stop-opacity="0.25"/>
                                         <stop offset="100%" stop-color="#D500F9" stop-opacity="0"/>
                                     </radialGradient>
 
                                     <!-- Vibrant Cyber Gradient for the main action elements -->
-                                    <linearGradient id="cyberArrow" x1="0%" y1="100%" x2="100%" y2="0%">
+                                    <linearGradient id="cyberArrow" x1="0%" x2="100%" y1="100%" y2="0%">
                                         <stop offset="0%" stop-color="#00E5FF"/>
                                         <stop offset="100%" stop-color="#D500F9"/>
                                     </linearGradient>
                                 </defs>
 
                                 <!-- Glowing background sphere -->
-                                <circle cx="12" cy="12" r="11" fill="url(#hudGlow)"/>
+                                <circle cx="12" cy="12" fill="url(#hudGlow)" r="11"/>
 
                                 <!-- Dotted Outer Orbit (stroke-dasharray="0 5" + round caps creates perfect dots) -->
-                                <circle cx="12" cy="12" r="9" stroke="rgba(213, 0, 249, 0.4)" stroke-width="1.5"
-                                        stroke-dasharray="0 5" stroke-linecap="round"/>
+                                <circle cx="12" cy="12" r="9" stroke="rgba(213, 0, 249, 0.4)" stroke-dasharray="0 5"
+                                        stroke-linecap="round" stroke-width="1.5"/>
 
                                 <!-- Sweeping Data Arc (Solid accent on the top right) -->
-                                <path d="M12 3 a9 9 0 0 1 9 9" stroke="#00E5FF" stroke-width="1" stroke-linecap="round"
-                                      opacity="0.8"/>
+                                <path d="M12 3 a9 9 0 0 1 9 9" opacity="0.8" stroke="#00E5FF" stroke-linecap="round"
+                                      stroke-width="1"/>
 
                                 <!-- Minimalist Base Platform -->
-                                <line x1="8" y1="16" x2="16" y2="16" stroke="#00E5FF" stroke-width="2"
-                                      stroke-linecap="round"/>
+                                <line stroke="#00E5FF" stroke-linecap="round" stroke-width="2" x1="8" x2="16" y1="16"
+                                      y2="16"/>
 
                                 <!-- Sharp, piercing Upload Arrow -->
                                 <path d="M12 16 V7 m0 0 L8.5 10.5 m3.5 -3.5 L15.5 10.5" stroke="url(#cyberArrow)"
-                                      stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
+                                      stroke-linecap="round" stroke-linejoin="round" stroke-width="2.25"/>
                             </svg>
-                            <input type="file" id="chat-file-upload" class="chat-hidden-input" multiple/>
+                            <input class="chat-hidden-input" id="chat-file-upload" multiple type="file"/>
                         </label>
 
                         <!-- Chat Input -->
-                        <textarea id="chat-text-input" class="chat-text-input" placeholder="Type your message here..."
+                        <textarea class="chat-text-input" id="chat-text-input" placeholder="Type your message here..."
                                   rows="1"></textarea>
 
                         <!-- Model Selection -->
-                        <select id="chat-model-select" class="chat-model-select">
+                        <select class="chat-model-select" id="chat-model-select">
                             <option value="model-v1">Base Model V1</option>
                             <option value="model-v2-pro">Pro Model V2</option>
                             <option value="model-tools">Tools Model</option>
                         </select>
 
                         <!-- Send Button -->
-                        <button id="chat-send-btn" class="chat-send-btn">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="100%" height="100%"
-                                 fill="none">
+                        <button class="chat-send-btn" id="chat-send-btn">
+                            <svg fill="none" height="100%" viewBox="0 0 24 24" width="100%"
+                                 xmlns="http://www.w3.org/2000/svg">
                                 <defs>
                                     <!-- Soft ambient engine glow behind the icon -->
-                                    <radialGradient id="sendGlow" cx="30%" cy="50%" r="60%">
+                                    <radialGradient cx="30%" cy="50%" id="sendGlow" r="60%">
                                         <stop offset="0%" stop-color="#00FF87" stop-opacity="0.25"/>
                                         <stop offset="100%" stop-color="#60EFFF" stop-opacity="0"/>
                                     </radialGradient>
 
                                     <!-- High-velocity gradient for the main body -->
-                                    <linearGradient id="warpSpeed" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <linearGradient id="warpSpeed" x1="0%" x2="100%" y1="0%" y2="0%">
                                         <stop offset="0%" stop-color="#00FF87"/>
                                         <stop offset="100%" stop-color="#60EFFF"/>
                                     </linearGradient>
 
                                     <!-- Mask to slice a "thrust channel" right through the center -->
                                     <mask id="thrustMask">
-                                        <rect width="100%" height="100%" fill="white"/>
-                                        <line x1="8" y1="12" x2="18" y2="12" stroke="black" stroke-width="1.5"
-                                              stroke-linecap="round"/>
+                                        <rect fill="white" height="100%" width="100%"/>
+                                        <line stroke="black" stroke-linecap="round" stroke-width="1.5" x1="8" x2="18" y1="12"
+                                              y2="12"/>
                                     </mask>
                                 </defs>
 
                                 <!-- Background Light Cast -->
-                                <circle cx="10" cy="12" r="12" fill="url(#sendGlow)"/>
+                                <circle cx="10" cy="12" fill="url(#sendGlow)" r="12"/>
 
                                 <!-- Kinetic Speed Trails left behind the plane -->
-                                <path d="M1 12h3 M2 7l2 1 M2 17l2 -1" stroke="rgba(0, 255, 135, 0.5)" stroke-width="1.5"
-                                      stroke-linecap="round"/>
+                                <path d="M1 12h3 M2 7l2 1 M2 17l2 -1" stroke="rgba(0, 255, 135, 0.5)" stroke-linecap="round"
+                                      stroke-width="1.5"/>
 
                                 <!-- Holographic After-Image (Offset to the left to create intense forward motion) -->
                                 <path d="M 4 5 L 21 12 L 4 19 L 8 12 Z" stroke="rgba(96, 239, 255, 0.4)"
-                                      stroke-width="1" stroke-linejoin="round" transform="translate(-3, 0)"/>
+                                      stroke-linejoin="round" stroke-width="1" transform="translate(-3, 0)"/>
 
                                 <!-- Main Solid Arrow with center thrust cutout -->
-                                <path d="M 4 5 L 21 12 L 4 19 L 8 12 Z" fill="url(#warpSpeed)" stroke="url(#warpSpeed)"
-                                      stroke-width="0.5" stroke-linejoin="round" mask="url(#thrustMask)"/>
+                                <path d="M 4 5 L 21 12 L 4 19 L 8 12 Z" fill="url(#warpSpeed)" mask="url(#thrustMask)"
+                                      stroke="url(#warpSpeed)" stroke-linejoin="round" stroke-width="0.5"/>
                             </svg>
                         </button>
                     </div>
@@ -575,55 +589,55 @@
             </div>
         </section>
 
-        <section id="rag" class="content-section">
+        <section class="content-section" id="rag">
             <div class="rag-container">
                 <h2 class="rag-header">Knowledge Base Documents</h2>
 
                 <div class="rag-upload-section">
-                    <input type="file" id="rag-file-input" class="rag-file-input" multiple>
-                    <button id="rag-upload-btn" class="rag-upload-btn">Upload</button>
+                    <input class="rag-file-input" id="rag-file-input" multiple type="file">
+                    <button class="rag-upload-btn" id="rag-upload-btn">Upload</button>
                 </div>
 
                 <div class="rag-list-container">
                     <h3 class="rag-list-title">Uploaded Documents</h3>
-                    <ul id="rag-doc-list" class="rag-doc-list">
+                    <ul class="rag-doc-list" id="rag-doc-list">
                         <!-- Document items will be injected here via JavaScript -->
                     </ul>
                 </div>
             </div>
         </section>
 
-        <section id="notices" class="content-section">
+        <section class="content-section" id="notices">
             <div class="notice-wrapper-holder">
-                <div id="notice-wrapper" class="notice-theme-dark">
+                <div class="notice-theme-dark" id="notice-wrapper">
                     <!-- Notice List View -->
-                    <div id="notice-list-view" class="notice-view-active">
+                    <div class="notice-view-active" id="notice-list-view">
                         <div class="notice-header">
                             <h2 class="notice-title">Notices</h2>
-                            <span id="notice-unread-count" class="notice-badge">0 Unread</span>
+                            <span class="notice-badge" id="notice-unread-count">0 Unread</span>
                         </div>
-                        <div id="notice-list-container" class="notice-scroll-area">
+                        <div class="notice-scroll-area" id="notice-list-container">
                             <!-- Notice items will be injected here via JS -->
                         </div>
                     </div>
 
                     <!-- Notice Detail View -->
-                    <div id="notice-detail-view" class="notice-view-hidden">
-                        <button id="notice-btn-back" class="notice-action-btn">
-                            <svg class="notice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                 stroke-width="2">
+                    <div class="notice-view-hidden" id="notice-detail-view">
+                        <button class="notice-action-btn" id="notice-btn-back">
+                            <svg class="notice-icon" fill="none" stroke="currentColor" stroke-width="2"
+                                 viewBox="0 0 24 24">
                                 <path d="M19 12H5M12 19l-7-7 7-7"/>
                             </svg>
                             Back
                         </button>
-                        <div id="notice-detail-content" class="notice-scroll-area">
-                            <h3 id="notice-detail-desc" class="notice-detail-heading"></h3>
-                            <div id="notice-detail-meta" class="notice-meta-text"></div>
+                        <div class="notice-scroll-area" id="notice-detail-content">
+                            <h3 class="notice-detail-heading" id="notice-detail-desc"></h3>
+                            <div class="notice-meta-text" id="notice-detail-meta"></div>
                             <div class="notice-divider"></div>
-                            <div id="notice-detail-msg" class="notice-body-text"></div>
+                            <div class="notice-body-text" id="notice-detail-msg"></div>
                         </div>
                         <!-- Loading Spinner -->
-                        <div id="notice-loading-spinner" class="notice-view-hidden">
+                        <div class="notice-view-hidden" id="notice-loading-spinner">
                             <div class="notice-spinner"></div>
                         </div>
                     </div>
@@ -631,13 +645,13 @@
             </div>
         </section>
 
-        <section id="departments" class="content-section">
-            <div id="department-container" class="department-wrapper">
+        <section class="content-section" id="departments">
+            <div class="department-wrapper" id="department-container">
 
                 <!-- Department Cards Grid View -->
-                <div id="department-grid-view" class="department-view department-active">
+                <div class="department-view department-active" id="department-grid-view">
                     <h2 class="department-header">Departments</h2>
-                    <div id="department-cards-container" class="department-cards-container">
+                    <div class="department-cards-container" id="department-cards-container">
 
                         <!--
                         <div class="department-card" onclick="departmentOpen('Human Resources')">
@@ -659,12 +673,12 @@
                 </div>
 
                 <!-- Department Detail View (Hidden by default) -->
-                <div id="department-detail-view" class="department-view">
-                    <button id="department-back-btn" class="department-back" onclick="departmentClose()">
+                <div class="department-view" id="department-detail-view">
+                    <button class="department-back" id="department-back-btn" onclick="departmentClose()">
                         &#8592; Back to Departments
                     </button>
 
-                    <h2 id="department-detail-title" class="department-header">Department Name</h2>
+                    <h2 class="department-header" id="department-detail-title">Department Name</h2>
 
                     <div class="department-actions-container">
                         <button class="department-action-btn" onclick="departmentManageUsers()">
@@ -679,22 +693,22 @@
                     </div>
                 </div>
 
-                <div id="department-rag-view" class="department-view">
-                    <div id="department-rag-view-container" class="department-rag-view-container">
-                        <button id="departments-back-btn" class="department-back" onclick="departmentOpen()">
+                <div class="department-view" id="department-rag-view">
+                    <div class="department-rag-view-container" id="department-rag-view-container">
+                        <button class="department-back" id="departments-back-btn" onclick="departmentOpen()">
                             &#8592; Back
                         </button>
                         <div class="rag-container">
-                            <h2 id="department-rag-header" class="rag-header">Knowledge Base Documents</h2>
+                            <h2 class="rag-header" id="department-rag-header">Knowledge Base Documents</h2>
 
                             <div class="rag-upload-section">
-                                <input type="file" id="department-rag-file-input" class="rag-file-input" multiple>
-                                <button id="department-rag-upload-btn" class="rag-upload-btn">Upload</button>
+                                <input class="rag-file-input" id="department-rag-file-input" multiple type="file">
+                                <button class="rag-upload-btn" id="department-rag-upload-btn">Upload</button>
                             </div>
 
                             <div class="rag-list-container">
                                 <h3 class="rag-list-title">Uploaded Documents</h3>
-                                <ul id="department-rag-doc-list" class="rag-doc-list">
+                                <ul class="rag-doc-list" id="department-rag-doc-list">
                                     <!-- Document items will be injected here via JavaScript -->
                                 </ul>
                             </div>
@@ -702,78 +716,78 @@
                     </div>
                 </div>
 
-                <div id="department-user-view" class="department-view">
-                    <div id="department-user-view-container" class="department-user-view-container">
-                        <button id="departments-back-btn1" class="department-back" onclick="departmentOpen()">
+                <div class="department-view" id="department-user-view">
+                    <div class="department-user-view-container" id="department-user-view-container">
+                        <button class="department-back" id="departments-back-btn1" onclick="departmentOpen()">
                             &#8592; Back
                         </button>
-                        <div id="department-user-module" class="department-user-container">
+                        <div class="department-user-container" id="department-user-module">
                             <!-- Header with Add Button -->
                             <div class="department-user-header">
                                 <h2 class="department-user-title">Department Team</h2>
-                                <button id="department-user-add-btn" class="department-user-add-btn">
+                                <button class="department-user-add-btn" id="department-user-add-btn">
                                     + Add User
                                 </button>
                             </div>
 
                             <!-- Dynamic User List Container -->
-                            <div id="department-user-list" class="department-user-list">
+                            <div class="department-user-list" id="department-user-list">
                                 <!-- User cards will be injected here by the JavaScript -->
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div id="department-notice-view" class="department-view">
-                    <button id="departments-back-btn2" class="department-back" onclick="departmentOpen()">
+                <div class="department-view" id="department-notice-view">
+                    <button class="department-back" id="departments-back-btn2" onclick="departmentOpen()">
                         &#8592; Back
                     </button>
-                    <div id="department-notice-wrapper" class="department-notice-theme-dark">
+                    <div class="department-notice-theme-dark" id="department-notice-wrapper">
 
                         <!-- Header Section -->
                         <div class="department-notice-header">
                             <h2 class="department-notice-title">Notice Board</h2>
-                            <button id="department-notice-issue-btn"
-                                    class="department-notice-btn department-notice-btn-primary">Issue Notice
+                            <button class="department-notice-btn department-notice-btn-primary"
+                                    id="department-notice-issue-btn">Issue Notice
                             </button>
                         </div>
 
                         <!-- Container for Notice List -->
-                        <div id="department-notice-list" class="department-notice-list-container">
+                        <div class="department-notice-list-container" id="department-notice-list">
                             <!-- Notices will be dynamically injected here -->
                         </div>
 
                         <!-- Modal: View Issued Notice Details -->
-                        <div id="department-notice-view-modal" class="department-notice-modal">
+                        <div class="department-notice-modal" id="department-notice-view-modal">
                             <div class="department-notice-modal-content">
-                                <span id="department-notice-view-close" class="department-notice-close">&times;</span>
-                                <h3 id="department-notice-view-title" class="department-notice-modal-title"></h3>
-                                <p id="department-notice-view-time" class="department-notice-modal-time"></p>
-                                <div id="department-notice-view-message" class="department-notice-modal-message"></div>
+                                <span class="department-notice-close" id="department-notice-view-close">&times;</span>
+                                <h3 class="department-notice-modal-title" id="department-notice-view-title"></h3>
+                                <p class="department-notice-modal-time" id="department-notice-view-time"></p>
+                                <div class="department-notice-modal-message" id="department-notice-view-message"></div>
                             </div>
                         </div>
 
                         <!-- Modal: Issue a New Notice -->
-                        <div id="department-notice-issue-modal" class="department-notice-modal">
+                        <div class="department-notice-modal" id="department-notice-issue-modal">
                             <div class="department-notice-modal-content">
-                                <span id="department-notice-issue-close" class="department-notice-close">&times;</span>
+                                <span class="department-notice-close" id="department-notice-issue-close">&times;</span>
                                 <h3 class="department-notice-modal-title">Issue New Notice</h3>
-                                <form id="department-notice-form" class="department-notice-form">
+                                <form class="department-notice-form" id="department-notice-form">
                                     <div class="department-notice-input-group">
-                                        <label for="department-notice-input-desc" class="department-notice-label">Notice
+                                        <label class="department-notice-label" for="department-notice-input-desc">Notice
                                             Description (Title)</label>
-                                        <input type="text" id="department-notice-input-desc"
-                                               class="department-notice-input" placeholder="e.g. Server Maintenance"
-                                               required>
+                                        <input class="department-notice-input" id="department-notice-input-desc"
+                                               placeholder="e.g. Server Maintenance" required
+                                               type="text">
                                     </div>
                                     <div class="department-notice-input-group">
-                                        <label for="department-notice-input-msg" class="department-notice-label">Detailed
+                                        <label class="department-notice-label" for="department-notice-input-msg">Detailed
                                             Message</label>
-                                        <textarea id="department-notice-input-msg" class="department-notice-textarea"
-                                                  rows="5" placeholder="Enter the full details here..."
-                                                  required></textarea>
+                                        <textarea class="department-notice-textarea" id="department-notice-input-msg"
+                                                  placeholder="Enter the full details here..." required
+                                                  rows="5"></textarea>
                                     </div>
-                                    <button type="submit" class="department-notice-btn department-notice-btn-success">
+                                    <button class="department-notice-btn department-notice-btn-success" type="submit">
                                         Submit Notice
                                     </button>
                                 </form>
@@ -785,13 +799,13 @@
             </div>
         </section>
 
-        <section id="models" class="content-section">
+        <section class="content-section" id="models">
             <!-- Main Container for AI Models -->
-            <div id="model-main-container" class="model-wrapper">
+            <div class="model-wrapper" id="model-main-container">
                 <!-- Header Section -->
                 <div class="model-header-section">
                     <h2 class="model-title">AI Models Configuration</h2>
-                    <button id="model-add-new-btn" class="model-btn model-btn-primary">
+                    <button class="model-btn model-btn-primary" id="model-add-new-btn">
                         + Add New Model
                     </button>
                 </div>
@@ -799,7 +813,7 @@
                 <!-- Data Table Section -->
                 <!-- Data Table Section -->
                 <div class="model-table-responsive">
-                    <table id="model-data-table" class="model-table">
+                    <table class="model-table" id="model-data-table">
                         <thead class="model-thead">
                         <tr class="model-tr">
                             <th class="model-th">ID</th>
@@ -813,75 +827,75 @@
                             <th class="model-th">Actions</th> <!-- New Actions Column -->
                         </tr>
                         </thead>
-                        <tbody id="model-table-body" class="model-tbody">
+                        <tbody class="model-tbody" id="model-table-body">
                         <!-- Rows will be injected here via JavaScript -->
                         </tbody>
                     </table>
                 </div>
 
                 <!-- Registration Modal -->
-                <div id="model-registration-modal" class="model-modal-overlay model-hidden">
+                <div class="model-modal-overlay model-hidden" id="model-registration-modal">
                     <div class="model-modal-content">
                         <div class="model-modal-header">
                             <h3 class="model-modal-title">Register New AI Model</h3>
                         </div>
-                        <form id="model-registration-form" class="model-form">
+                        <form class="model-form" id="model-registration-form">
                             <div class="model-form-grid">
                                 <div class="model-input-group">
-                                    <label for="model-input-id" class="model-label">ID</label>
-                                    <input type="text" id="model-input-id" class="model-input" placeholder="e.g., gpt-4"
-                                           required>
+                                    <label class="model-label" for="model-input-id">ID</label>
+                                    <input class="model-input" id="model-input-id" placeholder="e.g., gpt-4" required
+                                           type="text">
                                 </div>
 
                                 <div class="model-input-group">
-                                    <label for="model-input-name" class="model-label">Name</label>
-                                    <input type="text" id="model-input-name" class="model-input"
-                                           placeholder="e.g., GPT-4 Turbo" required>
+                                    <label class="model-label" for="model-input-name">Name</label>
+                                    <input class="model-input" id="model-input-name" placeholder="e.g., GPT-4 Turbo"
+                                           required type="text">
                                 </div>
 
                                 <div class="model-input-group model-col-span-2">
-                                    <label for="model-input-desc" class="model-label">Description</label>
-                                    <textarea id="model-input-desc" class="model-textarea"
+                                    <label class="model-label" for="model-input-desc">Description</label>
+                                    <textarea class="model-textarea" id="model-input-desc"
                                               placeholder="Brief description of the model capabilities..."
                                               required></textarea>
                                 </div>
 
                                 <div class="model-input-group model-col-span-2">
-                                    <label for="model-input-url" class="model-label">Model URL (Endpoint)</label>
-                                    <input type="url" id="model-input-url" class="model-input"
-                                           placeholder="https://api.example.com/v1/chat" required>
+                                    <label class="model-label" for="model-input-url">Model URL (Endpoint)</label>
+                                    <input class="model-input" id="model-input-url" placeholder="https://api.example.com/v1/chat"
+                                           required type="url">
                                 </div>
 
                                 <div class="model-input-group">
-                                    <label for="model-input-tokens" class="model-label">Max Tokens</label>
-                                    <input type="number" id="model-input-tokens" class="model-input"
-                                           placeholder="e.g., 4096" required>
+                                    <label class="model-label" for="model-input-tokens">Max Tokens</label>
+                                    <input class="model-input" id="model-input-tokens" placeholder="e.g., 4096"
+                                           required type="number">
                                 </div>
 
                                 <div class="model-input-group">
-                                    <label for="model-input-temp" class="model-label">Temperature</label>
-                                    <input type="number" step="0.01" min="0" max="2" id="model-input-temp"
-                                           class="model-input" placeholder="e.g., 0.7" required>
+                                    <label class="model-label" for="model-input-temp">Temperature</label>
+                                    <input class="model-input" id="model-input-temp" max="2" min="0" placeholder="e.g., 0.7"
+                                           required step="0.01" type="number">
                                 </div>
 
                                 <div class="model-input-group">
-                                    <label for="model-input-handler" class="model-label">Handler Class Name</label>
-                                    <input type="text" id="model-input-handler" class="model-input"
-                                           placeholder="e.g., OpenAiHandler" required>
+                                    <label class="model-label" for="model-input-handler">Handler Class Name</label>
+                                    <input class="model-input" id="model-input-handler" placeholder="e.g., OpenAiHandler"
+                                           required type="text">
                                 </div>
 
                                 <div class="model-input-group model-checkbox-group model-col-span-2">
-                                    <input type="checkbox" id="model-input-default" class="model-checkbox">
-                                    <label for="model-input-default" class="model-label-inline">Set as Default
+                                    <input class="model-checkbox" id="model-input-default" type="checkbox">
+                                    <label class="model-label-inline" for="model-input-default">Set as Default
                                         Model</label>
                                 </div>
                             </div>
 
                             <div class="model-modal-actions">
-                                <button type="button" id="model-cancel-btn" class="model-btn model-btn-secondary">
+                                <button class="model-btn model-btn-secondary" id="model-cancel-btn" type="button">
                                     Cancel
                                 </button>
-                                <button type="submit" id="model-submit-btn" class="model-btn model-btn-primary">Register
+                                <button class="model-btn model-btn-primary" id="model-submit-btn" type="submit">Register
                                     Model
                                 </button>
                             </div>
@@ -891,15 +905,15 @@
             </div>
         </section>
 
-        <section id="system-stat" class="content-section">
-            <div id="system-stats-container" class="system-stats-wrapper">
+        <section class="content-section" id="system-stat">
+            <div class="system-stats-wrapper" id="system-stats-container">
                 <div class="system-stats-header">
                     <div class="system-stats-title-group">
                         <h2 class="system-stats-title">System Monitor</h2>
                         <span class="system-stats-badge" id="system-stats-os-name">Loading OS...</span>
                     </div>
                     <div class="system-stats-status">
-                        <span id="system-stats-live-indicator" class="system-stats-dot"></span>
+                        <span class="system-stats-dot" id="system-stats-live-indicator"></span>
                         <span id="system-stats-status-text">Waiting for visibility...</span>
                     </div>
                 </div>
@@ -909,14 +923,14 @@
                     <div class="system-stats-card">
                         <div class="system-stats-card-header">
                             <span class="system-stats-icon">⚙️ CPU</span>
-                            <span id="system-stats-cpu-usage-txt" class="system-stats-usage-val">0%</span>
+                            <span class="system-stats-usage-val" id="system-stats-cpu-usage-txt">0%</span>
                         </div>
-                        <div id="system-stats-cpu-name" class="system-stats-desc">...</div>
+                        <div class="system-stats-desc" id="system-stats-cpu-name">...</div>
                         <div class="system-stats-desc"><span id="system-stats-cpu-cores">0</span> Cores | <span
                                 id="system-stats-cpu-threads">0</span> Threads
                         </div>
                         <div class="system-stats-track">
-                            <div id="system-stats-cpu-bar" class="system-stats-fill"></div>
+                            <div class="system-stats-fill" id="system-stats-cpu-bar"></div>
                         </div>
                     </div>
 
@@ -924,14 +938,14 @@
                     <div class="system-stats-card">
                         <div class="system-stats-card-header">
                             <span class="system-stats-icon">🧠 RAM</span>
-                            <span id="system-stats-ram-usage-txt" class="system-stats-usage-val">0%</span>
+                            <span class="system-stats-usage-val" id="system-stats-ram-usage-txt">0%</span>
                         </div>
                         <div class="system-stats-desc">
                             Used: <span id="system-stats-ram-used">0 GB</span> / <span
                                 id="system-stats-ram-total">0 GB</span>
                         </div>
                         <div class="system-stats-track">
-                            <div id="system-stats-ram-bar" class="system-stats-fill"></div>
+                            <div class="system-stats-fill" id="system-stats-ram-bar"></div>
                         </div>
                     </div>
 
@@ -939,14 +953,14 @@
                     <div class="system-stats-card">
                         <div class="system-stats-card-header">
                             <span class="system-stats-icon">🔄 SWAP</span>
-                            <span id="system-stats-swap-usage-txt" class="system-stats-usage-val">0%</span>
+                            <span class="system-stats-usage-val" id="system-stats-swap-usage-txt">0%</span>
                         </div>
                         <div class="system-stats-desc">
                             Used: <span id="system-stats-swap-used">0 B</span> / <span
                                 id="system-stats-swap-total">0 B</span>
                         </div>
                         <div class="system-stats-track">
-                            <div id="system-stats-swap-bar" class="system-stats-fill"></div>
+                            <div class="system-stats-fill" id="system-stats-swap-bar"></div>
                         </div>
                     </div>
 
@@ -954,13 +968,13 @@
                     <div class="system-stats-card">
                         <div class="system-stats-card-header">
                             <span class="system-stats-icon">💾 DISK</span>
-                            <span id="system-stats-disk-usage-txt" class="system-stats-usage-val">0%</span>
+                            <span class="system-stats-usage-val" id="system-stats-disk-usage-txt">0%</span>
                         </div>
                         <div class="system-stats-desc">
                             Used: <span id="system-stats-disk-used">0 GB</span> / <span id="system-stats-disk-total">0 GB</span>
                         </div>
                         <div class="system-stats-track">
-                            <div id="system-stats-disk-bar" class="system-stats-fill"></div>
+                            <div class="system-stats-fill" id="system-stats-disk-bar"></div>
                         </div>
                     </div>
 
@@ -972,11 +986,11 @@
                         <div class="system-stats-network-stats">
                             <div class="system-stats-net-box">
                                 <span class="system-stats-net-label">Upload 🔼</span>
-                                <span id="system-stats-net-up" class="system-stats-net-val">0 B</span>
+                                <span class="system-stats-net-val" id="system-stats-net-up">0 B</span>
                             </div>
                             <div class="system-stats-net-box">
                                 <span class="system-stats-net-label">Download 🔽</span>
-                                <span id="system-stats-net-down" class="system-stats-net-val">0 B</span>
+                                <span class="system-stats-net-val" id="system-stats-net-down">0 B</span>
                             </div>
                         </div>
                     </div>
@@ -986,7 +1000,7 @@
                 <div class="system-stats-gpus-header">
                     <h3 class="system-stats-title system-stats-sm-title">Graphics Processing Units</h3>
                 </div>
-                <div id="system-stats-gpus-container" class="system-stats-grid">
+                <div class="system-stats-grid" id="system-stats-gpus-container">
                     <!-- GPU cards will be injected here automatically -->
                 </div>
             </div>
@@ -994,76 +1008,76 @@
 
     </main>
     <!-- Query Modal Structure -->
-    <div id="query-modal-overlay" class="query-modal-hidden">
-        <div id="query-modal-box" class="query-modal-container">
+    <div class="query-modal-hidden" id="query-modal-overlay">
+        <div class="query-modal-container" id="query-modal-box">
             <div class="query-modal-message">
                 <p id="query-modal-text"></p>
             </div>
-            <div id="query-modal-actions" class="query-modal-button-group">
-                <button id="query-modal-btn-cancel" class="query-modal-btn query-modal-btn-secondary">Cancel</button>
-                <button id="query-modal-btn-ok" class="query-modal-btn query-modal-btn-primary">OK</button>
+            <div class="query-modal-button-group" id="query-modal-actions">
+                <button class="query-modal-btn query-modal-btn-secondary" id="query-modal-btn-cancel">Cancel</button>
+                <button class="query-modal-btn query-modal-btn-primary" id="query-modal-btn-ok">OK</button>
             </div>
         </div>
     </div>
 
     <!-- User detail modal-->
-    <div id="department-user-register-modal" class="department-user-register-overlay department-user-register-hidden">
+    <div class="department-user-register-overlay department-user-register-hidden" id="department-user-register-modal">
         <!-- Modal Content -->
         <div class="department-user-register-content">
             <h2 class="department-user-register-title">Register New User</h2>
 
-            <div id="department-user-register-error"
-                 class="department-user-register-error-msg department-user-register-hidden"></div>
+            <div class="department-user-register-error-msg department-user-register-hidden"
+                 id="department-user-register-error"></div>
 
             <form id="department-user-register-form">
                 <div class="department-user-register-form-group">
                     <label for="department-user-register-name">Full Name</label>
-                    <input type="text" id="department-user-register-name" class="department-user-register-input"
-                           required>
+                    <input class="department-user-register-input" id="department-user-register-name" required
+                           type="text">
                 </div>
 
                 <div class="department-user-register-form-group">
                     <label for="department-user-register-username">Username</label>
-                    <input type="text" id="department-user-register-username" class="department-user-register-input"
-                           required>
+                    <input class="department-user-register-input" id="department-user-register-username" required
+                           type="text">
                 </div>
 
                 <div class="department-user-register-form-group">
                     <label for="department-user-register-password">Password</label>
-                    <input type="password" id="department-user-register-password" class="department-user-register-input"
-                           required>
+                    <input class="department-user-register-input" id="department-user-register-password" required
+                           type="password">
                 </div>
 
                 <div class="department-user-register-form-group">
                     <label for="department-user-register-dob">Date of Birth</label>
-                    <input type="date" id="department-user-register-dob" class="department-user-register-input"
-                           required>
+                    <input class="department-user-register-input" id="department-user-register-dob" required
+                           type="date">
                 </div>
 
                 <div class="department-user-register-form-group">
                     <label for="department-user-register-phone">Phone Number</label>
-                    <input type="tel" id="department-user-register-phone" class="department-user-register-input"
-                           required>
+                    <input class="department-user-register-input" id="department-user-register-phone" required
+                           type="tel">
                 </div>
 
                 <div class="department-user-register-form-group">
                     <label for="department-user-register-email">Email</label>
-                    <input type="email" id="department-user-register-email" class="department-user-register-input"
-                           required>
+                    <input class="department-user-register-input" id="department-user-register-email" required
+                           type="email">
                 </div>
 
                 <div class="department-user-register-form-group">
                     <label for="department-user-register-position">Position</label>
-                    <input type="text" id="department-user-register-position" class="department-user-register-input"
-                           required>
+                    <input class="department-user-register-input" id="department-user-register-position" required
+                           type="text">
                 </div>
 
                 <div class="department-user-register-btn-group">
-                    <button type="button" id="department-user-register-cancel"
-                            class="department-user-register-btn department-user-register-btn-cancel">Cancel
+                    <button class="department-user-register-btn department-user-register-btn-cancel" id="department-user-register-cancel"
+                            type="button">Cancel
                     </button>
-                    <button type="submit" id="department-user-register-submit"
-                            class="department-user-register-btn department-user-register-btn-submit">Register
+                    <button class="department-user-register-btn department-user-register-btn-submit" id="department-user-register-submit"
+                            type="submit">Register
                     </button>
                 </div>
             </form>
@@ -1071,27 +1085,27 @@
     </div>
 
     <!--   User specific chat modal-->
-    <div id="department-user-chat-modal-overlay" class="department-user-chat-modal-overlay">
+    <div class="department-user-chat-modal-overlay" id="department-user-chat-modal-overlay">
 
         <!-- Modal Container -->
-        <div id="department-user-chat-modal-box" class="department-user-chat-modal-box">
+        <div class="department-user-chat-modal-box" id="department-user-chat-modal-box">
 
             <!-- Modal Header -->
             <div class="department-user-chat-header">
                 <h2 class="department-user-chat-header-title">Chat Archives</h2>
-                <button id="department-user-chat-close-btn" class="department-user-chat-close-btn">&times;</button>
+                <button class="department-user-chat-close-btn" id="department-user-chat-close-btn">&times;</button>
             </div>
 
             <!-- Modal Body (Layout) -->
             <div class="department-user-chat-body">
 
                 <!-- Left Sidebar: Chat History List -->
-                <div id="department-user-chat-sidebar" class="department-user-chat-sidebar">
+                <div class="department-user-chat-sidebar" id="department-user-chat-sidebar">
                     <!-- List items injected by JS -->
                 </div>
 
                 <!-- Center: Chat Content Area -->
-                <div id="department-user-chat-content-area" class="department-user-chat-content-area">
+                <div class="department-user-chat-content-area" id="department-user-chat-content-area">
                     <div class="department-user-chat-empty-state">
                         Select a conversation from the left to view history.
                     </div>
@@ -1106,39 +1120,3 @@
 <script src="admin_script.js"></script>
 </body>
 </html>
-
-<!--
-
-
-
-.your-existing-button {
-    background: linear-gradient(45deg, #45f3ff, #ff2a7a);
-    color: #ffffff;
-    border: none;
-    box-shadow: 0 10px 25px rgba(69, 243, 255, 0.2);
-    transition: all 0.3s ease;
-}
-.your-existing-button:hover {
-    box-shadow: 0 15px 35px rgba(255, 42, 122, 0.35);
-    transform: translateY(-3px);
-}
-
-
-
-.your-existing-title {
-    background: linear-gradient(135deg, #ffffff 0%, #a5a5b0 100%);
-    -webkit-background-clip: text; /* Clips the background to the text */
-    -webkit-text-fill-color: transparent; /* Makes the actual text transparent */
-}
-
-
-
-.your-existing-card {
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 24px;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
-}
--->
