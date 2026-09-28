@@ -1,4 +1,4 @@
-package sih2026.websocket.query;
+package sih2026.websocket.chat;
 
 /*
  * Copyright (c) 2026 Anish Kumar Shaw
