@@ -80,6 +80,7 @@ public class UserSpecificChatHistory {
                                     chatMessage.is_user(),
                                     chatMessage.messageId(),
                                     base64Encoder.encodeToString(chatMessage.message().getBytes(StandardCharsets.UTF_8)),
+                                    chatMessage.audio(),
                                     chatMessage.documents()
                             )
                     ));

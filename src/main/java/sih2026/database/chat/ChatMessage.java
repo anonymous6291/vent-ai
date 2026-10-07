@@ -12,5 +12,8 @@ package sih2026.database.chat;
 
 import java.util.List;
 
-public record ChatMessage(boolean is_user, String messageId, String message, List<DocumentNameIdPair> documents) {
+public record ChatMessage(boolean is_user, String messageId, String message, Audio audio,
+                          List<DocumentNameIdPair> documents) {
+    public record Audio(String audio_id, String mime_type) {
+    }
 }

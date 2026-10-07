@@ -73,20 +73,23 @@ public class Query {
                 return;
             }
         }
+        agent.startProcess(
+                new AgentRequestData(
+                        queryData.query(),
+                        queryData.audio(),
+                        authentication.getName(),
+                        department,
+                        chatId,
+                        queryData.message_id(),
+                        queryData.model_id(),
+                        queryData.documents(),
+                        queryData.tools()
+                ),
 
-        Thread.startVirtualThread(() ->
-                agent.startProcess(
-                        new AgentRequestData(
-                                queryData.query(),
-                                authentication.getName(),
-                                department,
-                                chatId,
-                                queryData.message_id(),
-                                queryData.model_id(),
-                                queryData.documents(),
-                                queryData.tools()
-                        ),
-                        new AgentEventHandler(logger, userEventSender, username)
+                new AgentEventHandler(
+                        logger,
+                        userEventSender,
+                        username
                 )
         );
 

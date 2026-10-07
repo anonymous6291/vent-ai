@@ -121,7 +121,7 @@ public class VisionTool implements Tool {
                 return ocrAndVisionOnPdf.process(documentData.document_path(), VISION_PROMPT);
             }
 
-            return "File with mime type [" + documentData.mime_type() + "] not supported.";
+            return "File with mime mime_type [" + documentData.mime_type() + "] not supported.";
         } catch (Exception e) {
             IO.println(e);
             return "Failed to use Vision tool";

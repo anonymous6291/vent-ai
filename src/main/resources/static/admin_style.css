@@ -2483,6 +2483,31 @@ svg {
     filter: brightness(1.2);
 }
 
+
+
+.department-user-chat-audio-play-btn {
+    background-color: var(--department-user-chat-bg-hover);
+    color: var(--department-user-chat-text-main);
+    border: 1px solid var(--department-user-chat-border);
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: all 0.2s;
+}
+
+.department-user-chat-bubble-user .department-user-chat-audio-play-btn {
+    background-color: rgba(0, 0, 0, 0.1);
+    color: var(--department-user-chat-text-dark);
+    border-color: rgba(0, 0, 0, 0.2);
+}
+
+.department-user-chat-audio-play-btn:hover {
+    filter: brightness(1.2);
+}
+
+
+
 /* Custom Scrollbar */
 .department-user-chat-sidebar::-webkit-scrollbar,
 .department-user-chat-content-area::-webkit-scrollbar {
@@ -3176,4 +3201,289 @@ svg {
     margin-bottom: 16px;
     border-bottom: 1px solid #21262d;
     padding-bottom: 12px;
+}
+
+/* Utility to hide elements without breaking flexbox transitions */
+.chat-record-modal-hidden {
+    display: none !important;
+}
+
+/* Full Page Overlay */
+#chat-record-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(10, 10, 14, 0.85); /* Dark transparent background */
+    backdrop-filter: blur(8px); /* Glassmorphism effect */
+    z-index: 999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+    font-family: system-ui, -apple-system, sans-serif;
+}
+
+/* Class added via JS to fade the modal in */
+#chat-record-modal-overlay.chat-record-modal-visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Inner Modal Container */
+#chat-record-modal-content {
+    background: linear-gradient(145deg, #1f1f27, #16161b);
+    border: 1px solid #323242;
+    border-radius: 24px;
+    padding: 40px;
+    width: 90%;
+    max-width: 400px;
+    text-align: center;
+    color: #ffffff;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75);
+    transform: scale(0.95) translateY(10px);
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Pops the modal open smoothly */
+#chat-record-modal-overlay.chat-record-modal-visible #chat-record-modal-content {
+    transform: scale(1) translateY(0);
+}
+
+/* Typography */
+.chat-record-modal-title {
+    margin: 0 0 8px 0;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+}
+
+.chat-record-modal-subtitle {
+    margin: 0 0 32px 0;
+    font-size: 14px;
+    color: #9ba1a6;
+}
+
+.chat-record-modal-icon-placeholder {
+    font-size: 40px;
+    margin-bottom: 20px;
+    opacity: 0.8;
+}
+
+/* Buttons */
+.chat-record-modal-btn {
+    border: none;
+    border-radius: 50px;
+    padding: 14px 28px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+    display: inline-block;
+}
+
+/* Primary Button (Start/Done) */
+.chat-record-modal-primary {
+    background-color: #6366f1;
+    color: #ffffff;
+    box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+}
+
+.chat-record-modal-primary:hover {
+    background-color: #4f46e5;
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+    transform: translateY(-2px);
+}
+
+/* Secondary Button (Cancel) */
+.chat-record-modal-secondary {
+    background-color: transparent;
+    color: #ff4d4f;
+    border: 1px solid rgba(255, 77, 79, 0.5);
+}
+
+.chat-record-modal-secondary:hover {
+    background-color: rgba(255, 77, 79, 0.1);
+    border-color: #ff4d4f;
+    transform: translateY(-2px);
+}
+
+/* Side by side buttons in recording view */
+.chat-record-modal-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+.chat-record-modal-actions .chat-record-modal-btn {
+    flex: 1;
+}
+
+/* Red Pulsing Animation for Recording State */
+.chat-record-modal-pulse-ring {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background-color: #ff4d4f;
+    margin: 0 auto 24px auto;
+    animation: chat-record-modal-pulse 1.5s infinite;
+}
+
+@keyframes chat-record-modal-pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(255, 77, 79, 0.7);
+    }
+    70% {
+        box-shadow: 0 0 0 15px rgba(255, 77, 79, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(255, 77, 79, 0);
+    }
+}
+
+/* Utility to hide the entire section when empty */
+.chat-files-hidden {
+    display: none !important;
+}
+
+/* Wrapper sitting above the chat input */
+.chat-files-wrapper {
+    background-color: #16161b; /* Matches your dark theme */
+    border-top: 1px solid #323242;
+    padding: 12px 16px;
+    width: 100%;
+    box-sizing: border-box;
+    animation: chat-files-slide-up 0.3s ease-out;
+}
+
+@keyframes chat-files-slide-up {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Scrollable horizontal track for multiple files */
+.chat-files-track {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    align-items: center;
+    padding-bottom: 4px; /* Space for scrollbar */
+
+    /* Custom thin scrollbar styling */
+    scrollbar-width: thin;
+    scrollbar-color: #323242 transparent;
+}
+
+.chat-files-track::-webkit-scrollbar {
+    height: 6px;
+}
+
+.chat-files-track::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.chat-files-track::-webkit-scrollbar-thumb {
+    background-color: #323242;
+    border-radius: 10px;
+}
+
+/* Individual File Item Card */
+.chat-files-item {
+    display: flex;
+    align-items: center;
+    background: linear-gradient(145deg, #1f1f27, #1c1c23);
+    border: 1px solid #323242;
+    border-radius: 12px;
+    padding: 8px 12px;
+    gap: 12px;
+    min-width: 180px;
+    max-width: 220px;
+    flex-shrink: 0; /* Prevents shrinking in flex container */
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    transition: transform 0.2s ease;
+}
+
+.chat-files-item:hover {
+    border-color: #4a4a5e;
+}
+
+/* Icon Box inside the card */
+.chat-files-icon {
+    font-size: 20px;
+    background: #2a2a35;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    flex-shrink: 0;
+}
+
+/* Text Container */
+.chat-files-info {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    flex-grow: 1;
+}
+
+.chat-files-name {
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-family: system-ui, -apple-system, sans-serif;
+}
+
+.chat-files-size {
+    color: #9ba1a6;
+    font-size: 11px;
+    font-family: system-ui, -apple-system, sans-serif;
+    margin-top: 3px;
+}
+
+/* Remove Button */
+.chat-files-remove-btn {
+    background: rgba(255, 77, 79, 0.1);
+    color: #ff4d4f;
+    border: none;
+    border-radius: 50%;
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+    font-size: 16px;
+    line-height: 1;
+}
+
+.chat-files-remove-btn:hover {
+    background: #ff4d4f;
+    color: #ffffff;
+    transform: scale(1.1);
+}
+
+.chat-record-btn {
+    background-color: transparent;
+    border: none;
+}
+
+.chat-record-btn:hover {
+    cursor: pointer;
 }

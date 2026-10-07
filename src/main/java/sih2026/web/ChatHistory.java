@@ -78,6 +78,7 @@ public class ChatHistory {
                                     chatMessage.is_user(),
                                     chatMessage.messageId(),
                                     base64Encoder.encodeToString(chatMessage.message().getBytes(StandardCharsets.UTF_8)),
+                                    chatMessage.audio(),
                                     chatMessage.documents()
                             )
                     ));
@@ -120,6 +121,7 @@ public class ChatHistory {
     }
 
     public record Base64EncodedChatMessage(boolean is_user, String message_id, String base64_message,
+                                           ChatMessage.Audio audio,
                                            List<DocumentNameIdPair> documents) {
     }
 }

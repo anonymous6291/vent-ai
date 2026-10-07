@@ -10,11 +10,12 @@ package sih2026.websocket.chat;
  * https://github.com/anonymous6291/sih2026
  */
 
+import sih2026.database.chat.ChatMessage;
 import sih2026.database.chat.DocumentNameIdPair;
 
 import java.util.List;
 
-public record QueryData(String query, String chat_id, String message_id, String model_id,
+public record QueryData(String query, ChatMessage.Audio audio, String chat_id, String message_id, String model_id,
                         List<DocumentNameIdPair> documents,
                         List<String> tools) {
 }

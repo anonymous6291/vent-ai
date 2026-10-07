@@ -15,6 +15,7 @@ import org.springframework.messaging.simp.config.MessageBrokerRegistry;
 import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
+import org.springframework.web.socket.config.annotation.WebSocketTransportRegistration;
 import sih2026.database.user.Department;
 
 import java.util.LinkedList;
@@ -23,6 +24,13 @@ import java.util.List;
 @Configuration
 @EnableWebSocketMessageBroker
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
+    @Override
+    public void configureWebSocketTransport(WebSocketTransportRegistration registry) {
+        registry
+                .setMessageSizeLimit(100 * 1024 * 1024)       // 10 MB
+                .setSendBufferSizeLimit(100 * 1024 * 1024)     // 10 MB
+                .setSendTimeLimit(20_000);                    // 20 seconds
+    }
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {

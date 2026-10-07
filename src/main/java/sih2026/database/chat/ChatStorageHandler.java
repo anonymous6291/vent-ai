@@ -59,6 +59,7 @@ public class ChatStorageHandler {
                         chatMessage.is_user(),
                         chatMessage.messageId(),
                         base64Encoder.encodeToString(chatMessage.message().getBytes(StandardCharsets.UTF_8)),
+                        chatMessage.audio(),
                         chatMessage.documents()
                 );
 
@@ -104,6 +105,7 @@ public class ChatStorageHandler {
                                         base64Decoder.decode(internalChatMessageFormat.base64_message()),
                                         StandardCharsets.UTF_8
                                 ),
+                                internalChatMessageFormat.audio(),
                                 internalChatMessageFormat.documents()
                         )
                 );
@@ -134,6 +136,7 @@ public class ChatStorageHandler {
     }
 
     record InternalChatMessageFormat(boolean is_user, String message_id, String base64_message,
+                                     ChatMessage.Audio audio,
                                      List<DocumentNameIdPair> documents) {
     }
 }

@@ -422,7 +422,7 @@ public class ExcelAndCsvParser implements DocumentParser {
             case "xlsx", "xls" -> extractExcel(file);
 
             default -> throw new IllegalArgumentException(
-                    "Unsupported file type: " + extension
+                    "Unsupported file mime_type: " + extension
             );
         };
     }*/

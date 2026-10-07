@@ -31,6 +31,14 @@ const stopResponseUrl = "/app/admin/stopresponse";
 
 const departmentsFetchUrl = "/admin/departments";
 
+const fileUploadUrl = "/upload/file";
+
+const fileDownloadUrl = "/download/file";
+
+const audioUploadUrl = "/upload/audio";
+
+const audioFetchUrl = "/download/audio/";
+
 let departments = [];
 
 async function getCsrfToken() {
@@ -183,6 +191,8 @@ function renderContent(contentId) {
         section.classList.remove("active");
     });
 
+    currentChatId = "";
+
     if (contentId === "rag") {
         renderRagDocuments();
     } else if (contentId === "notices") {
@@ -200,17 +210,16 @@ function renderContent(contentId) {
 }
 
 
-
 /*
 ################################### Extra ####################################
  */
 
 
 // ==========================================
-// ###############################################################  UPLOAD FILES  #########################################################
+// ###############################################################  UPLOAD   #########################################################
 // ==========================================
 
-async function upload(files) {
+async function uploadFile(files) {
 
     if (csrf === null) {
         await getCsrfToken();
@@ -224,7 +233,7 @@ async function upload(files) {
     });
 
     try {
-        const response = await fetch("/upload", {
+        const response = await fetch(fileUploadUrl, {
             method: "POST", headers: {
                 "X-CSRF-TOKEN": csrf.token,
             }, body: formData
@@ -244,8 +253,48 @@ async function upload(files) {
     }
 }
 
+async function uploadAudio(messageId, data, mimeType) {
+    if (csrf === null) {
+        await getCsrfToken();
+    }
+
+    const formData = new FormData();
+
+    formData.append("messageId", messageId);
+    formData.append("mimeType", mimeType);
+
+    formData.append(
+        "file",
+        new Blob([data], {type: "application/octet-stream"}),
+        "audio"
+    );
+
+    try {
+        const response = await fetch(audioUploadUrl, {
+            method: "POST", headers: {
+                "X-CSRF-TOKEN": csrf.token,
+            }, body: formData
+        });
+
+        if (!response.ok) {
+            throw new Error("Upload failed");
+        }
+
+        return response.text();
+    } catch (error) {
+        console.error(error);
+        return null;
+    }
+}
+
 
 // ############################################################ Download ##############################################################
+
+
+async function downloadFile(documentName, documentId) {
+    const response = await fetch(fileDownloadUrl + documentId);
+    await saveResponseAsFile(response, documentName);
+}
 
 async function saveResponseAsFile(response, fileName) {
     try {
@@ -274,6 +323,17 @@ async function saveResponseAsFile(response, fileName) {
     }
 }
 
+async function fetchAudio(messageId, audioId) {
+    const response = await fetch(audioFetchUrl + messageId + "/" + audioId);
+
+    if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+    }
+
+    const blob = await response.blob();
+
+    return URL.createObjectURL(blob);
+}
 
 function encodeBase64(str) {
     const bytes = new TextEncoder().encode(str);
@@ -510,7 +570,7 @@ public class Run {
             for (let i = 0; i < documentState.length; i++) {
                 let doc = documentState[i];
                 if (!doc.isUploaded) {
-                    const meta = await upload([doc.fileObj]);
+                    const meta = await uploadFile([doc.fileObj]);
                     if (meta !== null && meta.documents.length !== 0) {
                         doc.metadata = meta.documents[0];
                         doc.isUploaded = true;
@@ -600,11 +660,95 @@ async function execute(code, language, requestDocuments, printOut) {
 let currentChatId = "";
 let chatSocket = null;
 let chatSelectedFiles = [];
+let voiceRecorded = false;
+let recordedAudioBlob = null;
+let recordedAudioMimeType = null;
 let currentChatDescription = "";
+
+let currentAudioPlayer = null;
 
 let selectedModelId = null;
 let eventDisplayer = null;
 let currentMessageId = "";
+
+const selectedFilesContainer = document.getElementById("chat-files-container");
+const selectedFilesListView = document.getElementById("chat-files-list");
+
+// Keep track of how many files are currently added
+let selectedFilesViewFileCount = 0;
+
+// Global function to add a file (call this when a file is selected or recorded)
+window.addChatFile = (fileId, fileName, fileSize, fileType) => {
+
+    // Determine icon based on file type
+    let iconEmoji = "📄";
+    if (fileType === "audio") iconEmoji = "🎤";
+    if (fileType === "image") iconEmoji = "🖼️";
+
+    // Create the HTML for the file item
+    const fileItem = document.createElement("div");
+    fileItem.className = "chat-files-item";
+    fileItem.id = `chat-files-item-${fileId}`;
+
+    fileItem.innerHTML = `
+      <div class="chat-files-icon">${iconEmoji}</div>
+      <div class="chat-files-info">
+        <span class="chat-files-name" title="${fileName}">${fileName}</span>
+        <span class="chat-files-size">${fileSize}</span>
+      </div>
+      <button class="chat-files-remove-btn" onclick="window.removeChatFile('${fileId}')" aria-label="Remove file">
+        &times;
+      </button>
+    `;
+
+    // Append to the list
+    selectedFilesListView.appendChild(fileItem);
+    selectedFilesViewFileCount++;
+
+    // Show the container if it's currently hidden
+    if (selectedFilesViewFileCount > 0) {
+        selectedFilesContainer.classList.remove("chat-files-hidden");
+    }
+
+    // Scroll to the newest file
+    selectedFilesListView.scrollLeft = selectedFilesListView.scrollWidth;
+};
+
+// Global function to remove a file
+window.removeChatFile = (fileId) => {
+    const itemToRemove = document.getElementById(`chat-files-item-${fileId}`);
+
+    if (itemToRemove) {
+        // Remove element from DOM
+        itemToRemove.remove();
+        selectedFilesViewFileCount--;
+
+        // Hide the container if no files are left
+        if (selectedFilesViewFileCount === 0) {
+            selectedFilesContainer.classList.add("chat-files-hidden");
+        }
+
+        // TODO: Add your backend/state logic here to actually remove the file from your upload queue
+    }
+};
+
+function clearPreviousRecording() {
+    voiceRecorded = false;
+    recordedAudioBlob = null;
+    recordedAudioMimeType = null;
+
+    renderChatSelectedFiles();
+}
+
+function setCurrentRecording(audioData, audioMimeType) {
+    clearPreviousRecording();
+
+    voiceRecorded = true;
+    recordedAudioBlob = audioData;
+    recordedAudioMimeType = audioMimeType;
+
+    renderChatSelectedFiles();
+}
 
 async function renderModelsList() {
     selectedModelId = null;
@@ -722,9 +866,9 @@ async function initWebSocket() {
         },
 
         onStompError: function (frame) {
-            console.error("STOMP error:", frame);
+            /*console.error("STOMP error:", frame);
             console.log('Broker reported error: ' + frame.headers['message']);
-            console.log('Additional details: ' + frame.body);
+            console.log('Additional details: ' + frame.body);*/
 
             console.log("WebSocket disconnected");
 
@@ -745,6 +889,20 @@ async function initWebSocket() {
             console.log('Chat WebSocket Disconnected')
 
             document.getElementById('chat-send-btn').disabled = false;
+        },
+        debug: (str) => {
+            //console.log("[STOMP]", str);
+        },
+
+        onWebSocketClose: (event) => {
+            /*console.error("WEBSOCKET CLOSED");
+            console.error("code:", event.code);
+            console.error("reason:", event.reason);
+            console.error("wasClean:", event.wasClean);*/
+        },
+
+        onWebSocketError: (event) => {
+            /*console.error("WEBSOCKET ERROR:", event);*/
         }
     });
 
@@ -760,14 +918,13 @@ function chatHandleIncomingEvent(data) {
     }
 
     if (currentChatId === "") {
-        currentChatId = chatId;
 
         addChatToHistory(currentChatDescription, chatId);
 
+        currentChatId = chatId;
+
         console.log("enter");
     }
-
-    const container = document.getElementById('chat-messages-container');
 
     // Clear welcome message if present
     const welcomeMsg = document.getElementById('chat-welcome-msg');
@@ -826,7 +983,7 @@ async function chatInitiateSend() {
 
     const message = textInputEl.value.trim();
 
-    if (!message) return; // Nothing to send
+    if (!message && !voiceRecorded) return; // Nothing to send
 
     // 1. Lock the send button to prevent spam
     sendBtn.disabled = true;
@@ -834,13 +991,23 @@ async function chatInitiateSend() {
 
     let fileMetadata = [];
 
+    let audioData = null;
+
+    currentMessageId = generateUUID();
+
+    if (voiceRecorded) {
+        audioData = {
+            audio_id: await uploadAudio(currentMessageId, recordedAudioBlob, recordedAudioMimeType),
+            mime_type: recordedAudioMimeType
+        };
+    }
+
     // 2. Upload Document First (if attached)
     if (chatSelectedFiles && chatSelectedFiles.length > 0) {
         try {
-            fileMetadata = await upload(chatSelectedFiles);
+            fileMetadata = await uploadFile(chatSelectedFiles);
             fileMetadata = fileMetadata.documents;
             chatSelectedFiles = [];
-            renderChatSelectedFiles();
         } catch (error) {
             chatAppendEventMessage('Failed to upload document.', 'chat-error');
             sendBtn.disabled = false;
@@ -848,15 +1015,17 @@ async function chatInitiateSend() {
         }
     }
 
-    chatAppendMessage('user', message, fileMetadata);
+    clearPreviousRecording();
+    renderChatSelectedFiles();
+
+    chatAppendMessage('user', message, fileMetadata, audioData, currentMessageId);
 
     makeChatEventVisible();
-
-    currentMessageId = generateUUID();
 
     // 4. Construct Payload and Send over WebSocket
     const payload = {
         query: message,
+        audio: audioData,
         chat_id: currentChatId,
         message_id: currentMessageId,
         model_id: selectedModelId,
@@ -864,7 +1033,9 @@ async function chatInitiateSend() {
         tools: []
     };
 
-    console.log(payload)
+    console.log("Payload: ", payload)
+
+    console.log("Payload String: ", JSON.stringify(payload))
 
 
     eventDisplayer.setStatus("Sending query....");
@@ -898,6 +1069,8 @@ async function sendStopResponseRequest() {
 
         body: JSON.stringify(payload)
     });
+
+    document.getElementById('chat-send-btn').disabled = false;
 }
 
 function showChatArea() {
@@ -927,7 +1100,6 @@ async function showChatWithId(chatId) {
 
     console.log("Showing chats: " + chatId);
 
-    currentChatId = chatId;
     chatHighlightActiveSidebarItem(chatId);
 
     // Clear current window
@@ -935,6 +1107,8 @@ async function showChatWithId(chatId) {
     container.innerHTML = '<div class="chat-welcome-msg">Loading chat history...</div>';
 
     showChatArea();
+
+    currentChatId = chatId;
 
     try {
         const response = await fetch(chatHistoryUrl + chatId);
@@ -947,7 +1121,7 @@ async function showChatWithId(chatId) {
             const msg = decodeBase64(message.base64_message);
 
             if (message.is_user) {
-                chatAppendMessage('user', msg, message.documents);
+                chatAppendMessage('user', msg, message.documents, message.audio, message.message_id);
             } else {
                 chatAppendMessage('ai', msg, message.documents);
             }
@@ -1047,46 +1221,81 @@ function addChatToHistory(description, chatId) {
 }
 
 function renderChatSelectedFiles() {
-    const filesListDisplaySection = document.getElementById("chat-files-list-preview");
+    selectedFilesListView.innerHTML = ``;
 
-    filesListDisplaySection.innerHTML = ``;
+    if (voiceRecorded) {
+        let iconEmoji = "🎤";
 
-    chatSelectedFiles.forEach(file => {
-        const fileName = file.name;
+        // Create the HTML for the file item
+        const fileItem = document.createElement("div");
+        fileItem.className = "chat-files-item";
 
-        const holder = document.createElement("div");
-
-        holder.className = "chat-file-preview";
-        holder.id = "chat-file-preview";
-
-        const nameHolder = document.createElement("span");
-        nameHolder.id = "chat-file-label";
-        nameHolder.innerText = fileName;
+        fileItem.innerHTML = `
+      <div class="chat-files-icon">${iconEmoji}</div>
+      <div class="chat-files-info">
+        <span class="chat-files-name" title="Recorded Voice">Recorded Voice</span>
+      </div>
+    `;
 
         const removeButton = document.createElement("button");
-        removeButton.className = "chat-icon-btn";
-        removeButton.innerText = `✖`;
+        removeButton.className = "chat-files-remove-btn";
+        removeButton.innerHTML = `&times;`;
+        removeButton.ariaLabel = "Remove recording";
 
-        holder.appendChild(nameHolder);
-        holder.appendChild(removeButton);
+        removeButton.onclick = _ => {
+            fileItem.remove();
+            clearPreviousRecording();
+            renderChatSelectedFiles();
+        };
 
-        removeButton.addEventListener("click", () => {
+        fileItem.appendChild(removeButton);
+
+        // Append to the list
+        selectedFilesListView.appendChild(fileItem);
+    }
+
+    chatSelectedFiles.forEach(file => {
+        let iconEmoji = "📄";
+
+        // Create the HTML for the file item
+        const fileItem = document.createElement("div");
+        fileItem.className = "chat-files-item";
+
+        fileItem.innerHTML = `
+      <div class="chat-files-icon">${iconEmoji}</div>
+      <div class="chat-files-info">
+        <span class="chat-files-name" title="${file.name}">${file.name} </span>
+      </div>
+    `;
+
+        const removeButton = document.createElement("button");
+        removeButton.className = "chat-files-remove-btn";
+        removeButton.innerHTML = `&times;`;
+        removeButton.ariaLabel = "Remove File";
+
+        removeButton.onclick = _ => {
             chatSelectedFiles.splice(chatSelectedFiles.findIndex(x => x === file), 1);
-            filesListDisplaySection.removeChild(holder);
-            console.log(chatSelectedFiles);
-        });
+            renderChatSelectedFiles();
+        };
 
-        filesListDisplaySection.appendChild(holder);
+        fileItem.appendChild(removeButton);
+
+        // Append to the list
+        selectedFilesListView.appendChild(fileItem);
     });
 
-    console.log(chatSelectedFiles);
 
-    if (chatSelectedFiles && chatSelectedFiles.length > 0) {
-        filesListDisplaySection.classList.remove('chat-hidden');
+    // Show the container if it's currently hidden
+    if (voiceRecorded || (chatSelectedFiles && chatSelectedFiles.length > 0)) {
+        selectedFilesContainer.classList.remove("chat-files-hidden");
+        // Scroll to the newest file
+        selectedFilesListView.scrollLeft = selectedFilesListView.scrollWidth;
+    } else {
+        selectedFilesContainer.classList.add("chat-files-hidden");
     }
 }
 
-function chatAppendMessage(role, text, documentNameIds = []) {
+function chatAppendMessage(role, text, documentNameIds = [], audioData = null, messageId = null) {
     if (!text) return;
     const container = document.getElementById('chat-messages-container');
 
@@ -1104,8 +1313,6 @@ function chatAppendMessage(role, text, documentNameIds = []) {
         documentNameIds.forEach(att => {
             const attBox = document.createElement('div');
             attBox.className = 'department-user-chat-attachment-box';
-
-            const downloadButtonFormat = `departmentUserChatDownload("${att.document_name}","${att.document_id}")`;
             attBox.innerHTML = `
           <div class="department-user-chat-attachment-info">
             <span class="department-user-chat-attachment-name">${att.document_name}</span>
@@ -1114,7 +1321,8 @@ function chatAppendMessage(role, text, documentNameIds = []) {
             const downloadButton = document.createElement("button");
             downloadButton.className = "department-user-chat-download-btn"
             downloadButton.addEventListener("click", () => {
-                displayModalAndAsk("You want to download [" + att.document_name + "] ?", () => departmentUserChatDownload(att.document_name, att.document_id))
+                displayModalAndAsk("You want to download [" + att.document_name + "] ?",
+                    () => downloadFile(att.document_name, att.document_id))
             });
             downloadButton.innerText = "Download";
 
@@ -1122,6 +1330,65 @@ function chatAppendMessage(role, text, documentNameIds = []) {
 
             bubble.appendChild(attBox);
         });
+    }
+
+    if (audioData) {
+        const attBox = document.createElement('div');
+        attBox.className = 'department-user-chat-attachment-box';
+        attBox.innerHTML = `
+          <div class="department-user-chat-attachment-info">
+            <span class="department-user-chat-attachment-name">Recording</span>
+          </div>
+        `;
+        let audioPlayer = null;
+        let audioPlaying = false;
+        const playButton = document.createElement("button");
+        playButton.className = "department-user-chat-audio-play-btn"
+        playButton.addEventListener("click", async () => {
+
+            if (audioPlaying) {
+                audioPlayer.pause();
+            } else {
+
+                if (audioPlayer == null) {
+                    const audioUrl = await fetchAudio(messageId, audioData.audio_id);
+
+                    audioPlayer = new Audio(
+                        audioUrl
+                    );
+
+                    audioPlayer.addEventListener("playing", () => {
+                        playButton.innerText = "Pause";
+                    });
+
+                    audioPlayer.addEventListener("ended", () => {
+                        playButton.innerText = "Play";
+                    });
+                }
+
+                if (currentAudioPlayer && currentAudioPlayer !== audioPlayer) {
+                    currentAudioPlayer.pause();
+                }
+
+                currentAudioPlayer = audioPlayer;
+
+                audioPlayer.play();
+            }
+
+            audioPlaying = !audioPlaying;
+
+            if (audioPlaying) {
+                playButton.innerText = "Pause";
+            } else {
+                playButton.innerText = "Play";
+            }
+        });
+
+        playButton.innerText = "Play";
+
+        attBox.appendChild(playButton);
+
+        bubble.appendChild(attBox);
     }
 
     row.appendChild(bubble);
@@ -1609,6 +1876,214 @@ backBtn.addEventListener('click', () => {
 
 
 /*
+#######################################################  Voice Recorder  ##################################################################
+ */
+
+
+let mediaRecorder = null;
+let audioChunks = [];
+let mediaStream = null;
+let recordingCanceled = false;
+
+// Prefer formats in this order.
+// The browser will only use one it actually supports.
+const MIME_TYPES = [
+    "audio/webm;codecs=opus",
+    "audio/webm",
+    "audio/mp4",
+    "audio/ogg;codecs=opus",
+    "audio/ogg"
+];
+
+function getSupportedMimeType() {
+    if (!window.MediaRecorder) {
+        return null;
+    }
+
+    for (const type of MIME_TYPES) {
+        if (MediaRecorder.isTypeSupported(type)) {
+            return type;
+        }
+    }
+
+    // Some browsers support MediaRecorder but don't expose
+    // any of the MIME types above.
+    return "";
+}
+
+async function startRecording() {
+    recordingCanceled = false;
+    clearPreviousRecording();
+    try {
+        if (!navigator.mediaDevices ||
+            !navigator.mediaDevices.getUserMedia) {
+            throw new Error(
+                "Audio recording is not supported by this browser."
+            );
+        }
+
+        if (!window.MediaRecorder) {
+            throw new Error(
+                "MediaRecorder is not supported by this browser."
+            );
+        }
+
+        const mimeType = getSupportedMimeType();
+
+        // Request microphone access
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+            audio: true
+        });
+
+        // Let the browser choose its default format if none
+        // of our preferred MIME types are supported.
+        mediaRecorder = mimeType
+            ? new MediaRecorder(mediaStream, {mimeType})
+            : new MediaRecorder(mediaStream);
+
+        audioChunks = [];
+
+        mediaRecorder.ondataavailable = event => {
+            if (event.data && event.data.size > 0) {
+                audioChunks.push(event.data);
+            }
+        };
+
+        mediaRecorder.onstop = async () => {
+
+            if (!recordingCanceled) {
+                const actualMimeType =
+                    mediaRecorder.mimeType || mimeType || "audio/webm";
+
+                const audioBlob = new Blob(audioChunks, {
+                    type: actualMimeType
+                });
+
+                // Convert Blob -> Base64
+                const base64Audio = await blobToBase64(audioBlob);
+
+                console.log("MIME type:", actualMimeType);
+                console.log("Size:", audioBlob.size);
+                console.log("Base64:", base64Audio);
+
+                setCurrentRecording(audioBlob, actualMimeType);
+            }
+
+            // Release microphone
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+            }
+        };
+
+        mediaRecorder.start();
+
+        console.log("Recording started");
+        console.log("Recording MIME type:", mediaRecorder.mimeType);
+
+    } catch (error) {
+        console.error("Could not start recording:", error);
+
+        if (mediaStream) {
+            mediaStream.getTracks().forEach(track => track.stop());
+            mediaStream = null;
+        }
+
+        alert(error.message);
+    }
+}
+
+function stopRecording() {
+    if (!mediaRecorder ||
+        mediaRecorder.state === "inactive") {
+        return;
+    }
+
+    mediaRecorder.stop();
+
+    console.log("Recording stopped");
+}
+
+function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+
+        reader.onloadend = () => resolve(reader.result);
+        reader.onerror = reject;
+
+        reader.readAsDataURL(blob);
+    });
+}
+
+function cancelRecording() {
+    recordingCanceled = true;
+    stopRecording();
+}
+
+const recordModalOverlay = document.getElementById("chat-record-modal-overlay");
+const recordModalStartState = document.getElementById("chat-record-modal-start-state");
+const recordModalRecordingState = document.getElementById("chat-record-modal-recording-state");
+
+const recordModalTriggerBtn = document.getElementById("chat-record-btn");
+const recordModalStartBtn = document.getElementById("chat-record-modal-start-btn");
+const recordModalCancelBtn = document.getElementById("chat-record-modal-cancel-btn");
+const recordModalDoneBtn = document.getElementById("chat-record-modal-done-btn");
+
+// Global function so you can call it from your existing scripts
+window.openChatRecordModal = () => {
+    // Reset to initial state before opening
+    recordModalStartState.classList.remove("chat-record-modal-hidden");
+    recordModalRecordingState.classList.add("chat-record-modal-hidden");
+
+    // Display overlay block
+    recordModalOverlay.classList.remove("chat-record-modal-hidden");
+
+    // Trigger CSS fade-in
+    setTimeout(() => {
+        recordModalOverlay.classList.add("chat-record-modal-visible");
+    }, 10);
+};
+
+// Internal function to close the modal
+const closeChatRecordModal = () => {
+    renderChatSelectedFiles();
+    // Trigger CSS fade-out
+    recordModalOverlay.classList.remove("chat-record-modal-visible");
+
+    // Wait for animation to finish before applying display: none
+    setTimeout(() => {
+        recordModalOverlay.classList.add("chat-record-modal-hidden");
+    }, 300); // 300ms matches CSS transition duration
+};
+
+// Optional: Bind open function to the test button if it exists
+if (recordModalTriggerBtn) {
+    recordModalTriggerBtn.addEventListener("click", window.openChatRecordModal);
+}
+
+// Handle clicking "Start Recording"
+recordModalStartBtn.addEventListener("click", () => {
+    recordModalStartState.classList.add("chat-record-modal-hidden");
+    recordModalRecordingState.classList.remove("chat-record-modal-hidden");
+    // TODO: Add your actual logic to initialize MediaRecorder here
+    startRecording();
+});
+
+// Handle clicking "Cancel"
+recordModalCancelBtn.addEventListener("click", () => {
+    // TODO: Add your logic to abort the recording here
+    closeChatRecordModal();
+    cancelRecording();
+});
+
+// Handle clicking "Done"
+recordModalDoneBtn.addEventListener("click", () => {
+    // TODO: Add your logic to stop, process, and send the recording here
+    closeChatRecordModal();
+    stopRecording();
+});
+
+/*
 #######################################################  Departments  ##################################################################
  */
 
@@ -2012,7 +2487,8 @@ const department_user_chat_contentArea = document.getElementById('department-use
 
 const departmentUserChatHistoriesUrl = "/admin/history/{username}/chats";
 const departmentUserChatContentUrl = "/admin/history/{username}/chat/";
-const departmentUserDocumentDownloadUrl = "/admin/download/";
+const departmentUserDocumentDownloadUrl = "/admin/download/file/";
+const departmentUserAudioDownloadUrl = "/admin/download/audio/";
 
 // Store data globally to access when clicking sidebar items
 let department_user_chat_currentData = [];
@@ -2105,8 +2581,6 @@ async function department_user_chat_renderContent(userId, chatId) {
             msg.documents.forEach(att => {
                 const attBox = document.createElement('div');
                 attBox.className = 'department-user-chat-attachment-box';
-
-                const downloadButtonFormat = `departmentUserChatDownload("${att.document_name}","${att.document_id}")`;
                 attBox.innerHTML = `
           <div class="department-user-chat-attachment-info">
             <span class="department-user-chat-attachment-name">${att.document_name}</span>
@@ -2125,6 +2599,70 @@ async function department_user_chat_renderContent(userId, chatId) {
             });
         }
 
+        if (msg.audio) {
+            const attBox = document.createElement('div');
+            attBox.className = 'department-user-chat-attachment-box';
+            attBox.innerHTML = `
+          <div class="department-user-chat-attachment-info">
+            <span class="department-user-chat-attachment-name">Recording</span>
+          </div>
+        `;
+            let audioPlayer = null;
+            let audioPlaying = false;
+            const playButton = document.createElement("button");
+            playButton.className = "department-user-chat-audio-play-btn"
+            playButton.addEventListener("click", async () => {
+
+                if (audioPlaying) {
+                    audioPlayer.pause();
+                } else {
+
+                    if (audioPlayer == null) {
+                        const audioUrl = await departmentUserFetchAudio(
+                            userId,
+                            departmentCurrentName,
+                            msg.message_id,
+                            msg.audio.audio_id
+                        );
+
+                        audioPlayer = new Audio(
+                            audioUrl
+                        );
+
+                        audioPlayer.addEventListener("playing", () => {
+                            playButton.innerText = "Pause";
+                        });
+
+                        audioPlayer.addEventListener("ended", () => {
+                            playButton.innerText = "Play";
+                        });
+                    }
+
+                    if (currentAudioPlayer && currentAudioPlayer !== audioPlayer) {
+                        currentAudioPlayer.pause();
+                    }
+
+                    currentAudioPlayer = audioPlayer;
+
+                    audioPlayer.play();
+                }
+
+                audioPlaying = !audioPlaying;
+
+                if (audioPlaying) {
+                    playButton.innerText = "Pause";
+                } else {
+                    playButton.innerText = "Play";
+                }
+            });
+
+            playButton.innerText = "Play";
+
+            attBox.appendChild(playButton);
+
+            bubble.appendChild(attBox);
+        }
+
         row.appendChild(bubble);
         department_user_chat_contentArea.appendChild(row);
     });
@@ -2133,6 +2671,27 @@ async function department_user_chat_renderContent(userId, chatId) {
     department_user_chat_contentArea.scrollTop = department_user_chat_contentArea.scrollHeight;
 }
 
+async function departmentUserFetchAudio(username, department, messageId, audioId) {
+    const formData = new FormData();
+
+    formData.append("username", username);
+    formData.append("department", department);
+    formData.append("messageId", messageId);
+    formData.append("audioId", audioId);
+
+    const response = await fetch(
+        departmentUserAudioDownloadUrl
+        + department + "/" + username + "/" + messageId + "/" + audioId
+    );
+
+    if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+    }
+
+    const blob = await response.blob();
+
+    return URL.createObjectURL(blob);
+}
 
 async function departmentUserChatDownload(documentName, documentId) {
     const response = await fetch(departmentUserDocumentDownloadUrl + documentId);

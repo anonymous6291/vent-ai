@@ -1,10 +1,16 @@
 ############################################################################################################################################
 #                                                    Query (request)   [/app/user/query]                                                   #
 ############################################################################################################################################
-
+                                                      (########  Changed  ########)
 
 {
     "query" : "User query",
+
+    "audio" : {
+                    "audio_id" : "audio id",
+
+                    "mime_type" : "mime type of the audio"
+    },
 
     "chat_id" : "chat_id or empty to create new chat",
 
@@ -41,7 +47,7 @@
 
                         "name" : "modelName1",
 
-                        "is_default" : true                             (########  Added  ########)
+                        "is_default" : true
                     },
 
                     {
@@ -49,7 +55,7 @@
 
                         "name" : "modelName2",
 
-                        "is_default" : false                             (########  Added  ########)
+                        "is_default" : false
                     }
     ]
 }
@@ -104,7 +110,8 @@
 ############################################################################################################################################
 #                  History of chat with id "xyz" (response)   [/history/chat/{xyz}, /admin/history/{username}/chat/{xyz}]                  #
 ############################################################################################################################################
-
+                                                     (########  Changed  ########)
+                            
 {
     "messages" : [
                         {
@@ -114,6 +121,12 @@
 
                             "base64_message" : "base64 encoded message",
 
+                            "audio" : {
+                                                "audio_id" : "audio id",
+
+                                                "mime_type" : "mime type of the audio"
+                            },
+                            
                             "documents" : [
                                                 {
                                                     "document_name" : "abc.pdf",
@@ -135,6 +148,12 @@
                             "message_id" : "message id",
 
                             "base64_message" : "base64 encoded message",
+
+                            "audio" : {
+                                                "audio_id" : "audio id",
+
+                                                "mime_type" : "mime type of the audio"
+                            },
 
                             "documents" : [
                                                 {
@@ -273,7 +292,7 @@ Error:
 {
     "username" : "username of user",
 
-    "department" : "department of user", // "ADMIN"                             (########  Changed  ########)
+    "department" : "department of user", // "ADMIN"
 
     "name" : "name of user",
 
@@ -290,7 +309,7 @@ Error:
 ############################################################################################################################################
 #                                            Fetch departments (response)   [/admin/departments]                                           #
 ############################################################################################################################################
-                                                      (########  Changed  ########)
+
 {
     "departments" : [
                         {
@@ -323,7 +342,7 @@ Error:
                     {
                         "username" : "xyz0@gmail.com",
 
-                        "department" : "IT",                             (########  Changed  ########)
+                        "department" : "IT",
 
                         "name" : "anonymous0",
 
@@ -339,7 +358,7 @@ Error:
                     {
                         "username" : "xyz1@gmail.com",
 
-                        "department" : "IT",                             (########  Changed  ########)
+                        "department" : "IT",
 
                         "name" : "anonymous0",
 
@@ -364,7 +383,7 @@ Error:
 
     "password" : "password of the user",
 
-    "department" : "department of user",                             (########  Changed  ########)
+    "department" : "department of user",
 
     "name" : "name of user",
 
@@ -451,11 +470,11 @@ Error:
 
     "description" : "short description of the notice",
 
-    "message" : "",                             (########  Added  ########)
+    "message" : "",
 
-    "seen" : false,                             (########  Added  ########)
+    "seen" : false,
 
-    "time" : "2026-09-11T12:15:40.452394178"                             (########  Added  ########)
+    "time" : "2026-09-11T12:15:40.452394178"
 }
 
 
@@ -471,7 +490,7 @@ Error:
 
                             "document_id" : "id of the document",
 
-                            "creation_time" : "creation time of the document"                             (########  Added  ########)
+                            "creation_time" : "creation time of the document"
                         },
 
                         {
@@ -479,7 +498,7 @@ Error:
 
                             "document_id" : "id of the document",
 
-                            "creation_time" : "creation time of the document"                             (########  Added  ########)
+                            "creation_time" : "creation time of the document"
                         }
     ]
 }
@@ -491,7 +510,7 @@ Error:
 ############################################################################################################################################
 
 {
-    "department" : "department of the user",                             (########  Changed  ########)
+    "department" : "department of the user",
 
     "base64_query" : "base64 encoded query to search for"
 }
@@ -523,7 +542,7 @@ Error:
 ############################################################################################################################################
 
 {
-    "department" : "department name",                             (########  Changed  ########)
+    "department" : "department name",
 
     "document_id" : "document id of the document",
 
@@ -537,7 +556,7 @@ Error:
 ############################################################################################################################################
 
 {
-    "department" : "department name",                             (########  Changed  ########)
+    "department" : "department name",
 
     "document_id" : "document id of the document"
 }
@@ -649,7 +668,7 @@ Error:
 ############################################################################################################################################
 #                                    List all issued notices (response)  [/admin/issuednotices/{xyz}]                                      #
 ############################################################################################################################################
-                                                   (########  Changed  ########)
+
 {
     "notices" : [
                     {
@@ -679,7 +698,7 @@ Error:
 ############################################################################################################################################
 #                                            Get System stats (response)   [/admin/systemstats]                                            #
 ############################################################################################################################################
-                                                       (########  Added  ########)
+
 {
     "os": {
                 "name" : "Kali GNU/Linux 2026.3"
@@ -739,10 +758,19 @@ Error:
 ############################################################################################################################################
 #                              Stop generating response (request)   [/user/stopresponse, /admin/stopresponse]                              #
 ############################################################################################################################################
-                                                     (########  Added  ########)
+                        
 
 {
     "chat_id" : "chat id",
 
     "message_id" : "message id"
 }
+
+
+
+############################################################################################################################################
+#                                                Upload audio (response)   [/upload/audio]                                                 #
+############################################################################################################################################
+                                                       (########  Added  ########)
+
+audio id of the uploaded audio as string body

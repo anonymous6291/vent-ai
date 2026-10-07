@@ -101,7 +101,7 @@ public class DocumentParserTool implements Tool {
                 try {
                     String content = readFile(documentData.document_path(), documentData.mime_type());
                     if (content == null) {
-                        result.append("File with mime type [").append(documentData.mime_type()).append("] is not supported.");
+                        result.append("File with mime mime_type [").append(documentData.mime_type()).append("] is not supported.");
                     } else {
                         result.append(content);
                     }

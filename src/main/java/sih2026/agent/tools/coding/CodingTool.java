@@ -38,18 +38,17 @@ public class CodingTool implements Tool {
     private static final String TOOL_NAME = "code";
     private static final String TOOL_DESCRIPTION = """
             Use it to write code or generate documents. Only use it to write code, perform calculations and generate documents.
-            It cannot read documents so you have to provide the content of the documents.""";
+            """;
     private static final String TOOL_USAGE_DESCRIPTION = """
             Tool "{name}":
             
             It can write code or generate documents. Only use it to write code, perform calculations and generate documents.
-            It cannot read documents so you have to provide the content of the documents.
             
             Example 1:
             
             {name}:
-            []
-            Write a code to find the mean of the dataset [1, 2, 3, 88, 0, 8898].
+            [documentId1]
+            Write a code to find the mean of the column "error" from the attached excel document.
             
             Example 2:
             
@@ -60,8 +59,8 @@ public class CodingTool implements Tool {
             Example 3:
             
             {name}:
-            []
-            Generate a csv with row1 data = [Semester, 1, 2, 3, 4] and row2 data = [Marks, 10, 8, 7, 3].
+            [documentId1, documentId2, .....]
+            Generate a csv report of failure rate, success rate and durability of all materials given in the attached documents.
             
             """.replaceAll("\\{name}", TOOL_NAME);
     private static final String RUNNING_DESCRIPTION = "Using Coding tool....";

@@ -124,6 +124,6 @@ public class OcrTool implements Tool {
         if (documentData.mime_type().equals("application/pdf")) {
             return ocrAndVisionOnPdf.process(documentData.document_path(), OCR_PROMPT);
         }
-        return "File with mime type [" + documentData.mime_type() + "] not supported.";
+        return "File with mime mime_type [" + documentData.mime_type() + "] not supported.";
     }
 }

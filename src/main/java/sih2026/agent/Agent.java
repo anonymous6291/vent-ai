@@ -10,16 +10,21 @@ package sih2026.agent;
  * https://github.com/anonymous6291/sih2026
  */
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
 import sih2026.agent.model.central.*;
 import sih2026.agent.tools.Tool;
 import sih2026.agent.tools.ToolManager;
+import sih2026.agent.tools.speechtotext.SpeechToTextTool;
+import sih2026.database.audio.AudioStorageManager;
 import sih2026.database.chat.ChatMessage;
 import sih2026.database.chat.ChatStorageHandler;
 import sih2026.database.chat.DocumentNameIdPair;
 import sih2026.database.user.Department;
 import sih2026.logging.Logger;
 
+import java.nio.file.Files;
 import java.time.Duration;
 import java.util.LinkedList;
 import java.util.List;
@@ -52,15 +57,22 @@ public class Agent {
 
     private final Logger logger;
     private final ChatStorageHandler chatStorageHandler;
+    private final AudioStorageManager audioStorageManager;
     private final ModelManager modelManager;
     private final ToolManager toolManager;
+    private final SpeechToTextTool speechToTextTool;
+    private final ObjectMapper jsonParser;
     private final ConcurrentHashMap<String, AgentTask> runningTasks = new ConcurrentHashMap<>();
 
-    public Agent(Logger logger, ChatStorageHandler chatStorageHandler, ModelManager modelManager, ToolManager toolManager) {
+    public Agent(Logger logger, ChatStorageHandler chatStorageHandler, AudioStorageManager audioStorageManager, ModelManager modelManager, ToolManager toolManager, SpeechToTextTool speechToTextTool) {
         this.logger = logger;
         this.chatStorageHandler = chatStorageHandler;
+        this.audioStorageManager = audioStorageManager;
         this.modelManager = modelManager;
         this.toolManager = toolManager;
+        this.speechToTextTool = speechToTextTool;
+        jsonParser = new ObjectMapper();
+        jsonParser.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     }
 
     public void startProcess(AgentRequestData agentRequestData, Consumer<AgentResponseData> eventConsumer) {
@@ -129,7 +141,12 @@ public class Agent {
     }
 
     private Conversation generatePartialSummary(Conversation conversation) throws Exception {
+
         List<Message> oldMessages = conversation.messages();
+
+        if (oldMessages.size() <= 2) {
+            return conversation;
+        }
 
         Message firstLastMessage = oldMessages.removeLast();
         Message secondLastMessage = oldMessages.removeLast();
@@ -217,24 +234,51 @@ public class Agent {
                 String fullPrompt = generateFullPrompt();
 
                 String query = agentRequestData.query();
+
+                if (!(agentRequestData.audio() == null || agentRequestData.audio().audio_id().isBlank())) {
+                    IO.println("Extracting audio_id....");
+
+                    AudioStorageManager.AudioPathAndMimeType pathAndMimeType
+                            = audioStorageManager
+
+                            .getAudioPathAndMimeType(
+                                    agentRequestData.username(),
+                                    agentRequestData.department(),
+                                    agentRequestData.message_id(),
+                                    agentRequestData.audio().audio_id()
+                            );
+
+                    if (pathAndMimeType != null && Files.exists(pathAndMimeType.audioPath())) {
+
+                        String audioText = speechToTextTool.extractTextFromFile(pathAndMimeType.audioPath());
+
+                        IO.println("Audio:\n" + audioText);
+
+                        query = query.concat("\n").concat(audioText);
+                    }
+                }
+
                 String modelId = agentRequestData.model_id();
                 String username = agentRequestData.username();
                 Department department = agentRequestData.department();
 
-                List<Message> conversationMessages = new LinkedList<>();
-
-                Conversation conversation = new Conversation(conversationMessages);
-
                 String previousChatSummary = chatStorageHandler.getChatSummary(username, department, agentRequestData.chat_id());
 
+                Conversation conversation;
+
                 if (!previousChatSummary.isBlank()) {
-                    conversationMessages.add(
-                            new Message(
-                                    "summary",
-                                    previousChatSummary
+                    Conversation summary = jsonParser.readValue(previousChatSummary, Conversation.class);
+
+                    conversation = new Conversation(
+                            new LinkedList<>(
+                                    summary.messages()
                             )
                     );
+                } else {
+                    conversation = new Conversation(new LinkedList<>());
                 }
+
+                List<Message> conversationMessages = conversation.messages();
 
                 conversationMessages.add(
                         new Message(
@@ -513,10 +557,34 @@ public class Agent {
             try {
                 chatStorageHandler.addChatMessage(
                         agentRequestData.username(),
+
                         agentRequestData.department(),
+
                         agentRequestData.chat_id(),
-                        new ChatMessage(true, agentRequestData.message_id(), agentRequestData.query(), agentRequestData.documents()),
-                        new ChatMessage(false, agentRequestData.message_id(), finalResponseData.message(), finalResponseData.documents())
+
+                        new ChatMessage(
+                                true,
+
+                                agentRequestData.message_id(),
+
+                                agentRequestData.query(),
+
+                                agentRequestData.audio(),
+
+                                agentRequestData.documents()
+                        ),
+
+                        new ChatMessage(
+                                false,
+
+                                agentRequestData.message_id(),
+
+                                finalResponseData.message(),
+
+                                null,
+
+                                finalResponseData.documents()
+                        )
                 );
             } catch (Exception e) {
                 logger.logSevere("Failed to add chat message with chat id [" + agentRequestData.chat_id() + "].");

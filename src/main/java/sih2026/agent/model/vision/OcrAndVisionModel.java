@@ -80,11 +80,11 @@ public class OcrAndVisionModel {
          *   "department": "user",
          *   "content": [
          *      {
-         *          "type": "text",
+         *          "mime_type": "text",
          *          "text": "..."
          *      },
          *      {
-         *          "type": "image_url",
+         *          "mime_type": "image_url",
          *          "image_url": {
          *              "url": "data:image/png;base64,..."
          *          }
@@ -204,7 +204,7 @@ public class OcrAndVisionModel {
     }
 
     /**
-     * Determine MIME type of the image.
+     * Determine MIME mime_type of the image.
      */
     /*
     private static String detectMimeType(Path image)
@@ -215,7 +215,7 @@ public class OcrAndVisionModel {
 
         if (mimeType == null) {
             throw new IOException(
-                    "Could not determine MIME type: "
+                    "Could not determine MIME mime_type: "
                             + image
             );
         }
