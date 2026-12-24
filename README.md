@@ -1,2 +1,2 @@
-# SIH2026
-SIH 2026 project central system.
+# Vent AI
+Vent AI central system.
